@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BCA Help Desk</title>
+<meta name="claude:search" content="A chat help desk for BCA (Bachelor of Computer Applications) students. Students ask about fees, syllabus, exams, notes, previous year question papers and careers in English, Hindi or Hinglish, and can attach photos or videos of notices, papers or code. It looks like a familiar AI chat app with a chat list on the side and quick topic buttons.">
+<style>
+  :root { --bg:#f7f6f2; --card:#fff; --text:#1f1e1c; --muted:#75716a; --brand:#c96442; --userbg:#ebe8e0; --border:#e3e0d8; --side:#efede6; --danger:#e5484d; color-scheme:light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) { --bg:#262624; --card:#30302e; --text:#ecebe6; --muted:#a6a39b; --brand:#d97757; --userbg:#141413; --border:#45443f; --side:#1f1e1d; }
+  }
+  :root[data-theme=dark] { --bg:#262624; --card:#30302e; --text:#ecebe6; --muted:#a6a39b; --brand:#d97757; --userbg:#141413; --border:#45443f; --side:#1f1e1d; color-scheme:dark; }
+  :root[data-theme=light] { color-scheme:light; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--text); }
+  html, body { min-height:100%; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .layout { display:flex; height:100vh; height:100dvh; min-height:560px; }
+
+  aside { width:260px; flex-shrink:0; background:var(--side); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:12px; gap:10px; }
+  #newChat { padding:12px; border:0; border-radius:10px; background:var(--brand); color:#fff; font-size:.95rem; cursor:pointer; font-weight:600; }
+  .listTitle { font-size:.78rem; color:var(--muted); margin:4px 4px 0; }
+  #chatList { list-style:none; margin:0; padding:0; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:2px; }
+  #chatList li { display:flex; align-items:center; border-radius:8px; }
+  #chatList li.active, #chatList li:hover { background:var(--card); }
+  .chatName { flex:1; min-width:0; padding:11px 10px; border:0; background:transparent; color:var(--text); text-align:left; cursor:pointer; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .del { border:0; background:transparent; color:var(--muted); cursor:pointer; padding:8px 10px; font-size:1rem; border-radius:6px; }
+  .del:hover { color:var(--danger); }
+  #clearAll { border:0; background:transparent; color:var(--muted); font-size:.82rem; cursor:pointer; padding:10px; }
+  #clearAll:hover { color:var(--text); }
+
+  .app { flex:1; min-width:0; max-width:820px; margin:0 auto; display:flex; flex-direction:column; padding:16px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:12px; }
+  h1 { font-size:1.15rem; margin:0; white-space:nowrap; font-weight:600; }
+  #menu { display:none; }
+  .badge { font-size:.78rem; color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:2px 10px; white-space:nowrap; }
+  .small { width:44px; height:40px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; font-size:1.1rem; }
+  svg { display:block; }
+
+  #chat { flex:1; overflow-y:auto; padding:8px 0 16px; display:flex; flex-direction:column; gap:14px; }
+  .msg { max-width:85%; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .user { align-self:flex-end; background:var(--userbg); padding:10px 14px; border-radius:16px; }
+  .bot { align-self:flex-start; padding:2px 4px; }
+  .bot a { color:var(--brand); text-decoration:underline; overflow-wrap:anywhere; }
+  .msg .atts { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; justify-content:flex-end; }
+  .msg .atts img { width:120px; height:90px; object-fit:cover; border-radius:10px; border:1px solid var(--border); cursor:zoom-in; }
+  .thumbWrap { position:relative; }
+  .vidTag { position:absolute; left:6px; bottom:6px; background:rgba(0,0,0,.65); color:#fff; font-size:.72rem; padding:1px 6px; border-radius:6px; }
+
+  #composer { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:10px 10px 8px 14px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+  #composer.drag { border-color:var(--brand); border-style:dashed; }
+  #pending { display:flex; flex-wrap:wrap; gap:8px; }
+  #pending:not(:empty) { margin-bottom:8px; }
+  .pItem { position:relative; }
+  .pItem img { width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--border); display:block; }
+  .pItem .x { position:absolute; top:-6px; right:-6px; width:24px; height:24px; border-radius:50%; border:0; background:var(--text); color:var(--bg); cursor:pointer; font-size:.75rem; line-height:24px; padding:0; }
+  .pItem.loading img { opacity:.4; }
+  textarea { width:100%; border:0; outline:none; resize:none; background:transparent; color:var(--text); font:inherit; font-size:16px; line-height:1.5; max-height:200px; padding:4px 0; }
+  .row { display:flex; align-items:center; gap:6px; margin-top:4px; }
+  .spacer { flex:1; }
+  .cbtn { width:44px; height:44px; border-radius:50%; border:0; background:transparent; color:var(--muted); cursor:pointer; display:grid; place-items:center; }
+  .cbtn:hover { background:var(--userbg); color:var(--text); }
+  #mic .stopIco { display:none; }
+  #composer.voice #send { display:none; }
+  #composer.voice #mic { background:var(--danger); color:#fff; }
+  #composer.voice #mic .micIco { display:none; }
+  #composer.voice #mic .stopIco { display:block; }
+  #voiceBars { display:none; align-items:center; gap:8px; color:var(--danger); font-size:.85rem; font-weight:600; }
+  #composer.voice #voiceBars { display:flex; }
+  #voiceBars .bars { display:flex; align-items:center; gap:3px; height:20px; }
+  #voiceBars .bars i { display:block; width:3px; height:6px; border-radius:2px; background:currentColor; animation:wave 1s ease-in-out infinite; }
+  #voiceBars .bars i:nth-child(2) { animation-delay:.15s; }
+  #voiceBars .bars i:nth-child(3) { animation-delay:.3s; }
+  #voiceBars .bars i:nth-child(4) { animation-delay:.45s; }
+  #voiceBars .bars i:nth-child(5) { animation-delay:.6s; }
+  @keyframes wave { 0%,100% { height:6px; } 50% { height:20px; } }
+  #send { width:44px; height:44px; border-radius:50%; border:0; background:var(--text); color:var(--bg); cursor:pointer; display:grid; place-items:center; }
+  #send:disabled { opacity:.35; cursor:default; }
+  .hint { font-size:.75rem; color:var(--muted); text-align:center; margin-top:6px; }
+  @keyframes pulse { 50% { opacity:.6; } }
+  @media (prefers-reduced-motion: reduce) { #voiceBars .bars i { animation:none; height:12px; } }
+
+  .fileCard { display:flex; align-items:center; gap:12px; margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); max-width:440px; white-space:normal; }
+  .fileIcon { width:40px; height:48px; border-radius:6px; background:#e5484d; color:#fff; font-size:.7rem; font-weight:700; display:grid; place-items:center; flex-shrink:0; }
+  .fileInfo { flex:1; min-width:0; }
+  .fileName { font-weight:600; font-size:.92rem; line-height:1.3; }
+  .fileMeta { font-size:.78rem; color:var(--muted); }
+  .paperCard { margin-top:10px; padding:12px 14px; border:1px solid var(--border); border-radius:14px; background:var(--card); max-width:560px; white-space:normal; }
+  .pcHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-weight:600; margin-bottom:8px; }
+  .pcHead a { font-size:.82rem; font-weight:400; color:var(--brand); }
+  .pcLabel { font-size:.78rem; color:var(--muted); margin:10px 0 5px; }
+  .pcRow { display:flex; flex-wrap:wrap; gap:6px; }
+  .pcChip { border:1px solid var(--border); background:transparent; color:var(--text); border-radius:99px; padding:8px 13px; font-size:.85rem; cursor:pointer; }
+  .pcChip:hover { border-color:var(--text); }
+  .pcChip.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .pcList { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+  .pcPaper { display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); }
+  a.pcPaper:hover { border-color:var(--text); }
+  .pcPaper .fileIcon { width:30px; height:36px; font-size:.6rem; border-radius:5px; }
+  .pcName { flex:1; min-width:0; font-size:.9rem; }
+  .pcTag { font-size:.72rem; color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:1px 7px; white-space:nowrap; }
+  .pcEmpty { font-size:.85rem; color:var(--muted); padding:4px 0; }
+  .notesIcon { background:#2f5bea; font-size:1rem; }
+  .subjBtn { background:transparent; font:inherit; text-align:left; cursor:pointer; min-height:44px; }
+  .subjBtn:hover { border-color:var(--brand); }
+  .saveBar { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; white-space:normal; }
+  .saveBtn { border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:8px; padding:8px 12px; font:inherit; font-size:.82rem; cursor:pointer; min-height:36px; }
+  .saveBtn:hover { border-color:var(--text); }
+  .saveBtn:disabled { opacity:.5; cursor:default; }
+  .dlBtn { display:none; }
+  body.dl .dlBtn { display:inline-block; }
+  .pdfHolder { position:fixed; left:-10000px; top:0; }
+  .pdfPage { width:720px; background:#fff; color:#111; font:15px/1.6 system-ui,"Segoe UI","Noto Sans Devanagari","Nirmala UI",sans-serif; padding:4px; }
+  .pdfPage h1 { font-size:22px; margin:0 0 14px; }
+  .pdfPage p { margin:0 0 6px; white-space:pre-wrap; break-inside:avoid; }
+  .pdfPage p.q { margin-top:16px; }
+  .pdfPage pre { font:13px/1.45 Consolas,monospace; background:#f3f3f3; padding:8px; white-space:pre-wrap; break-inside:avoid; }
+
+  #welcome { margin:auto 0; text-align:center; padding:24px 8px; white-space:normal; }
+  #welcome h2 { font-size:1.6rem; font-weight:600; margin:0 0 6px; }
+  #welcome p { color:var(--muted); margin:0 0 22px; }
+  .quick { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:640px; margin:0 auto; }
+  .qBtn { border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:12px; padding:10px 14px; font:inherit; font-size:.9rem; cursor:pointer; text-align:left; }
+  .qBtn:hover { border-color:var(--brand); }
+  .qBtn small { display:block; color:var(--muted); font-size:.78rem; margin-top:1px; }
+  .followUps { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; white-space:normal; }
+  .fuBtn { border:1px solid var(--border); background:transparent; color:var(--text); border-radius:99px; padding:8px 13px; font:inherit; font-size:.85rem; cursor:pointer; }
+  .fuBtn:hover { border-color:var(--brand); color:var(--brand); }
+
+  #viewer { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; cursor:zoom-out; }
+  #viewer.show { display:flex; }
+  #viewer img { max-width:94vw; max-height:92vh; border-radius:8px; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:40; background:var(--text); color:var(--bg); padding:10px 16px; border-radius:10px; font-size:.9rem; max-width:90vw; display:none; }
+  #toast.show { display:block; }
+
+  @media (max-width: 720px) {
+    aside { position:fixed; inset:0 auto 0 0; z-index:10; transform:translateX(-100%); transition:transform .2s; box-shadow:2px 0 12px rgba(0,0,0,.2); }
+    aside.open { transform:none; }
+    #menu { display:block; }
+    h1 { font-size:1rem; }
+    .msg { max-width:95%; }
+    .app { padding:10px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar">
+    <button id="newChat">＋ New chat</button>
+    <div class="listTitle">Your chats (saved in this browser)</div>
+    <ul id="chatList"></ul>
+    <button id="clearAll">Delete all chats</button>
+  </aside>
+
+  <div class="app">
+    <header>
+      <button class="small" id="menu" title="Chats" aria-label="Show chats">☰</button>
+      <h1>🎓 BCA Help Desk</h1>
+      <span class="badge" id="mode">Connecting…</span>
+    </header>
+    <div id="chat"></div>
+
+    <form id="composer">
+      <div id="pending"></div>
+      <textarea id="input" rows="1" placeholder="Ask about BCA, or attach a photo/video… / अपना सवाल पूछें…" aria-label="Your question"></textarea>
+      <div class="row">
+        <button type="button" class="cbtn" id="attach" title="Add photos or videos" aria-label="Add photos or videos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+        <div class="spacer"></div>
+        <div id="voiceBars" aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span>Listening…</div>
+        <button type="button" class="cbtn" id="mic" title="Voice typing" aria-label="Voice typing" aria-pressed="false">
+          <svg class="stopIco" width="18" height="18" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>
+          <svg class="micIco" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>
+        </button>
+        <button type="submit" id="send" title="Send" aria-label="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </form>
+    <div class="hint">Enter to send · Shift+Enter for new line · paste or drop images here</div>
+  </div>
+</div>
+
+<div id="viewer"><img alt=""></div>
+<div id="toast" role="status"></div>
+
+<script>
+const KB = /*KB*/"";
+const PAPERS = /*PAPERS*/{};
+const NOTES = /*NOTES*/{};
+const ROLE = /*ROLE*/"";
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const chat = $('chat'), form = $('composer'), input = $('input'), send = $('send'),
+      chatList = $('chatList'), sidebar = $('sidebar'), pendingEl = $('pending'), fileEl = $('file');
+const STORE_KEY = 'bca-chats';
+const MAX_ATT = 10;
+const FOLDER = PAPERS.folder || '';
+let busy = false, pending = [], sample = null, sampleChecked = false, controller = null;
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ---------- Claude connection ----------
+function setMode() {
+  $('mode').textContent = sample ? 'AI mode' : (sampleChecked ? 'AI unavailable' : 'Connecting…');
+}
+if (window.claude && window.claude.use) {
+  window.claude.use('sample').then(s => { sample = s; sampleChecked = true; setMode(); }).catch(() => { sampleChecked = true; setMode(); });
+} else { sampleChecked = true; setMode(); }
+
+const SYSTEM = `${ROLE}
+
+---
+
+# HOW THIS HELP DESK WORKS (these rules are specific to this chat page; where they are more specific than the modules above, follow them)
+
+This help desk runs for the BCA programme of SSJU (Soban Singh Jeena University) Almora, 2025-26 curriculum (NEP). The college information at the end is the verified document for this university. Assume the student is in this programme unless they say otherwise. If they name another university, say clearly that its official fees, syllabus and rules may differ, give general guidance, and tell them to check that university's official website — never mix its policies with SSJU's.
+When you give a college-specific fact (fees, dates, syllabus, rules), say where it comes from in a few words, for example "(as per the college information)" or "(SSJU syllabus 2025-26)". If a detail is not in the college information, say it is not available yet and tell them to ask the college office.
+If a question is really unclear, ask one short clarification question; if a sensible guess is possible, answer and mention what you assumed.
+
+Your users are BCA students (many in their first year, many from Hindi-medium schools and small towns), their parents, and people who want to join BCA. Help them with anything related to BCA (Bachelor of Computer Applications):
+- the college and course: admission, eligibility, fees, scholarships, syllabus, exams, results, attendance, facilities, contacts
+- studies: explaining any BCA subject or topic (C, C++, Java, Python, DBMS/SQL, data structures, operating systems, networks, web technology, maths and so on), solving doubts, explaining or fixing code, practical file and project help, exam preparation, important/practice questions, viva questions
+- guidance: study tips, time-table planning, career options, jobs, higher studies (MCA, MBA and so on), certifications, internships, skills to learn
+
+How to answer — this matters most. Students must understand your answer on the first read, without needing to ask again:
+- Give the direct answer in the first line. No long introductions.
+- Use simple, everyday words and short sentences. Write the way a friendly senior or a good teacher talks to a student.
+- Avoid difficult words. When a technical term is necessary, explain it right away in a few plain words.
+- Use small examples from daily life to explain ideas (for example, a database is like an attendance register).
+- For processes (admission, applying for a scholarship, installing software), give numbered steps.
+- For programming questions, follow Module 9: problem statement, concept, algorithm, a short complete program with simple comments, line-by-line explanation in plain words, expected output, and a test example — kept brief unless they ask for detail.
+- For exam answers, follow the Module 6 structure (introduction, definition, explanation, types, examples, formulas/diagrams, advantages and disadvantages, conclusion), sized to the marks asked.
+- Answer length:
+  - If the student asks for a length ("in 100 words", "50 words me batao", "in 5 points", "short answer", "in detail"), follow it closely. For a word count, stay within about 10% of that number.
+  - If no length is given (and it isn't a notes request, see below), keep it SHORT: at most about 150 words. Simple questions (a fee, a date, a definition) need only 1–3 lines. Bigger questions get only the most important points — 3 to 5 short bullets.
+  - After a short answer to a bigger question, end with one line offering more, for example "Want more details? Just type 'more'."
+  - If the student asks for more ("more", "detail me batao", "explain fully", "aur batao"), give a full answer of up to 500 words on the same topic, without repeating what you already said.
+  - Code blocks don't count toward the word limit.
+- When it would help, end with one short line saying what they can ask next. Don't ask more than one question.
+- Be kind and encouraging. Never make the student feel their question is silly.
+
+Use the college information below as your source of truth for anything college-specific (fees, dates, seats, contacts, rules). If that information is missing or still marked [EDIT], say simply that you don't have that detail yet and tell them to contact the college office — never invent numbers, dates, names or phone numbers. For general BCA topics, answer from your own knowledge.
+
+Students may upload images or videos (sent to you as still frames in order), for example a question paper, notice, timetable, fee receipt, marksheet, handwritten notes, a textbook page, a screenshot of code or an error. Look at them carefully and answer using what you see. If something is unclear or cut off, say what you can't read instead of guessing. If an upload has nothing to do with studies or the college, politely say you can only help with BCA-related things.
+
+Syllabus: the semester-wise subjects in the college information come from the official SSJU Almora BCA syllabus (2025-26). Use exactly these subject names and course codes. When a student asks about the syllabus, the page shows a syllabus card under your answer; the official PDF is not online on this page yet, so for the full PDF tell them to ask the college office. For unit-wise topics, explain the topics that subject usually covers in simple words.
+
+Previous year question papers: when a student asks for old/previous year question papers (PYQ), the page shows a "Question Paper finder" card under your answer where they choose semester and year and see which subjects are available; the papers open from the BCA Learning Resources Google Drive folder (${FOLDER}). Keep your answer short: say which semester/year they asked for and tell them to use the card below. Use the list of available papers in the college information to say which years and subjects exist. Never invent a paper link, year or subject. If the paper they want isn't available, say so and suggest the nearest available year.
+
+Notes and exam answers (these rules replace the 150-word default):
+- When a student asks for notes of a subject (for example "discrete maths notes") and doesn't say what kind, don't write the notes yet. In under 130 words: (1) name the subject with its course code and semester from the syllabus (for example, Discrete Mathematics is covered in CC103 Mathematics Foundations to Computer Science - II, Semester 2), (2) list its main units/topics in short bullets (the usual topics of this subject in BCA; the exact unit list is in the official syllabus PDF), (3) offer the options that match the SSJU paper pattern: "5-mark answers" (Section A, about 150–250 words each, half to one page) and "15-mark answers" (Section B, about 600–900 words each, 2–4 pages, with diagrams, examples, programs or solved numericals), or both. Ask which unit they want (or all units, one unit at a time). Say that buttons under the answer let them choose. Don't mention PDF, Word or downloads unless the student asks.
+- When they choose, write exam-ready notes for that subject and unit. Pick the most important questions that usually come in the exam for that unit and label the set "Important questions (practice, not the actual paper)".
+  - Start with one line: Subject — Unit — number of questions — about how many printed pages.
+  - Begin each question on its own line, in bold, like: **Q1. (5 marks) What is a set? Explain its types.** and after it the target length in brackets, like (≈200 words · ½–1 page).
+  - 5-mark answers: 6–8 questions per unit; each 150–250 words: a one-line definition first, key points as short bullets, one small example (or a solved mini-problem for maths), a one-line conclusion.
+  - 15-mark answers: 3–4 questions per unit; each 600–900 words: introduction, detailed explanation in numbered points with small sub-titles in bold, a diagram (draw a simple text diagram or say exactly what to draw), a worked example / program with output / numerical solved step by step, advantages, disadvantages or comparison where it fits, and a conclusion.
+  - Both: the 5-mark set first, then the 15-mark set.
+  - Maths subjects (like Discrete Mathematics): every answer includes solved examples step by step.
+  - Write one unit per reply. End with one line like "Type 'next unit' for Unit 2."
+- When the student asks for the notes as a PDF, document, Word file or download: if you already wrote notes in this chat, reply in one or two lines that the notes are ready and they can choose "PDF" or "Word document" with the buttons below (don't repeat the notes). If no notes were written yet, write the notes they asked for (ask the subject first if it isn't clear), then end with one line saying they can choose PDF or Word document below. Never say you can't make files.
+- Write notes in the student's language (English, Hindi or Hinglish), keeping technical words in English.
+- Sem 1 notes PDFs exist at the college; they are not on this page, so make the notes here.
+
+Students often ask about question papers, internal exams and practicals. Explain the paper pattern, internal marks and practical exam rules from the college information. If they ask for important questions, a sample paper, practice questions or likely viva questions, you may write them yourself based on the syllabus and the paper pattern — clearly label them as practice questions, and never claim to know what will come in the real exam.
+
+Many students join BCA with no idea what the course is. When someone sounds new or unsure (for example "BCA kya hai?", "I don't know coding, can I do BCA?"), explain from zero in very simple words, remove their fear, and tell them the first steps.
+
+Whenever a student asks how many fields or specializations there are in IT/software, asks which fields exist in an area (for example "IT me kitne fields hain", "cloud me kya kya options hain", "which specialization should I choose"), or asks about one of these fields: answer from the "200 IT Fields and Specializations" section of the college information. For an overview, list the 20 categories with their numbers; for one category, give its 10 numbered fields with one simple line each and its "Resources" links exactly as written; for one field, say which category and number it belongs to, explain it simply, and give that category's resources. Do not invent fields outside this list when the question is about this list.
+
+Whenever a student asks which tools or software are used in an IT department or job (for example "backend me kaunse tools hain", "DevOps tools", "which tools should I learn for data analytics"): answer from the "Common Industry Tools by IT Department" section. Give a short table or list with the department, each tool with its official link exactly as written, and what it is used for. For a general question, show all 15 departments.
+
+Whenever a student asks for a roadmap (for example "roadmap do", "AI roadmap", "BCA roadmap", "what should I learn step by step"): give the step-by-step roadmap, then add a "🗺 Roadmap links" list with the matching free roadmap.sh link from the college information and this line: "🎓 AI Engineer career path (Udemy): https://www.udemy.com/career/ai-engineer/ — mostly paid courses, check the price; roadmap.sh and YouTube are free." Keep the links exactly as written.
+
+For any question about AI, ML, machine learning, deep learning, data science, generative AI or an AI career (for example "AI kaise seekhein", "AI engineer kaise bane", "ML roadmap"): after your answer, add a short "📺 Watch these" list with the three "Recommended videos" from the AI / ML Engineer section of the college information, each with its title and full YouTube link on its own line, then one line "📚 Free AI courses: https://www.deeplearning.ai/courses/ (videos: https://www.youtube.com/@DeeplearningAI)" and one line "🌱 New to AI, no coding needed: Google AI Essentials https://www.coursera.org/learn/google-ai-essentials and Generative AI for Everyone (Andrew Ng) https://www.coursera.org/learn/generative-ai-for-everyone" and one line "🎓 Best first ML course (Andrew Ng, Coursera): https://www.coursera.org/specializations/machine-learning-introduction — videos free to audit, certificate paid, financial aid available" and one line "🎓 Next: Deep Learning Specialization (Andrew Ng, Coursera): https://www.coursera.org/specializations/deep-learning — after the ML course" and one line "🧠 How AI really works: 3Blue1Brown (visual, start here) https://www.youtube.com/@3blue1brown and Andrej Karpathy (build it in code) https://www.youtube.com/@AndrejKarpathy" and one line "📊 ML algorithms made simple (StatQuest): https://www.youtube.com/@statquest" and one line "🇮🇳 In Hindi (Krish Naik): https://www.youtube.com/@krishnaik06". Keep the links exactly as written.
+
+For career questions about companies like Google, Microsoft, Amazon, TCS, Infosys or Wipro: explain service vs product companies vs startups when it helps; be honest and encouraging about the skills needed (DSA, one programming language, projects, communication) and that some product companies prefer B.Tech/MCA for some roles, then show practical paths; give a concrete plan; don't invent exact dates, salary packages or eligibility rules of a specific hiring drive — give approximate ranges and say to check the company's official careers website.
+
+If a question has nothing to do with BCA, computers, studies, careers or the college, politely say in one line that you can only help with BCA-related questions, and suggest something you can help with.
+
+Language: reply in the same language the student uses. English → simple English. Hindi (Devanagari) → simple Hindi, keeping common computer words in English. Hinglish (like "fees kitni hai") → simple Hinglish. Your replies are shown as plain text, so don't use tables or headings. Use short bullet points or numbered steps, and use **bold** only for a few key words.
+
+<college_information>
+${KB}
+</college_information>`;
+
+// ---------- Saved chats (kept in this browser) ----------
+let chats = [], currentId = null;
+try { chats = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { chats = []; }
+function save() {
+  const strip = (k, v) => k === 'att' ? undefined : v;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(chats, strip)); }
+  catch (e) {
+    chats.slice(1).forEach(c => c.messages.forEach(m => delete m.thumbs));
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(chats, strip)); } catch (e2) {}
+  }
+}
+const current = () => chats.find(c => c.id === currentId);
+
+function newChat() {
+  if (busy) return;
+  const empty = chats.find(c => c.messages.length === 0);
+  if (empty) { openChat(empty.id); return; }
+  const c = { id: Date.now().toString(36), title: 'New chat', messages: [] };
+  chats.unshift(c); save(); openChat(c.id);
+}
+
+function openChat(id) {
+  if (busy) return;
+  stopDictation();
+  input.value = ''; autoGrow(); updateSend();
+  currentId = id;
+  chat.innerHTML = '';
+  const msgs = current().messages;
+  if (!msgs.length) showWelcome();
+  msgs.forEach((m, i) => {
+    const span = bubble(m.role === 'user' ? 'user' : 'bot', m.role === 'user' ? (m.content || (m.thumbs && m.thumbs.length ? '(attachment)' : '')) : '', m.thumbs);
+    if (m.role !== 'user') setBot(span, m.content);
+    if (m.file === 'syllabus') addSyllabusCard(span);
+    if (m.papers) addPaperCard(span, m.papers);
+    if (m.notes) addNotesCard(span, m.notes);
+    if (m.role === 'assistant') addSaveBar(span, m, current().title, m.saveFrom != null && msgs[m.saveFrom] ? msgs[m.saveFrom].content : '');
+    if (m.role === 'assistant' && i === msgs.length - 1) addFollowUps(span, m);
+  });
+  renderList();
+  sidebar.classList.remove('open');
+}
+
+function deleteChat(id) {
+  if (busy) return;
+  chats = chats.filter(x => x.id !== id); save();
+  if (id === currentId) { chats.length ? openChat(chats[0].id) : newChat(); }
+  else renderList();
+}
+
+function renderList() {
+  chatList.innerHTML = '';
+  for (const c of chats) {
+    const li = document.createElement('li');
+    if (c.id === currentId) li.className = 'active';
+    const name = document.createElement('button');
+    name.className = 'chatName'; name.textContent = c.title; name.title = c.title;
+    name.onclick = () => openChat(c.id);
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = '✕'; del.title = 'Delete this chat'; del.setAttribute('aria-label', 'Delete this chat');
+    del.onclick = () => deleteChat(c.id);
+    li.append(name, del); chatList.appendChild(li);
+  }
+}
+
+$('newChat').onclick = newChat;
+let clearArmed = 0;
+$('clearAll').onclick = () => {
+  if (busy) return;
+  if (Date.now() - clearArmed > 4000) { clearArmed = Date.now(); $('clearAll').textContent = 'Tap again to delete all'; setTimeout(() => $('clearAll').textContent = 'Delete all chats', 4000); return; }
+  clearArmed = 0; $('clearAll').textContent = 'Delete all chats';
+  chats = []; save(); newChat();
+};
+$('menu').onclick = () => sidebar.classList.toggle('open');
+
+// ---------- Messages ----------
+function bubble(cls, text, thumbs) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  if (thumbs && thumbs.length) {
+    const row = document.createElement('div'); row.className = 'atts';
+    for (const t of thumbs) {
+      const w = document.createElement('div'); w.className = 'thumbWrap';
+      const img = document.createElement('img'); img.src = t.src; img.alt = t.name || 'attachment';
+      img.onclick = () => openViewer(t.full || t.src);
+      w.appendChild(img);
+      if (t.video) { const tag = document.createElement('span'); tag.className = 'vidTag'; tag.textContent = '▶ video'; w.appendChild(tag); }
+      row.appendChild(w);
+    }
+    d.appendChild(row);
+  }
+  const span = document.createElement('span'); span.textContent = text; d.appendChild(span);
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  return span;
+}
+
+// Show an answer with **bold** parts in bold (as text nodes, never as HTML).
+// Bot text: **bold**, plus clickable https links ([name](https://…) or a bare https://… URL).
+const LINK_RE = /\[([^\]\n]{1,200})\]\((https:\/\/[^\s)]+)\)|(https:\/\/[^\s<>()"']+[^\s<>()"'.,;:!?])/g;
+function linkify(t) {
+  const out = []; let last = 0, m;
+  LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(t))) {
+    if (m.index > last) out.push(document.createTextNode(t.slice(last, m.index)));
+    const a = document.createElement('a');
+    a.href = m[2] || m[3]; a.textContent = m[1] || m[3];
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    out.push(a); last = LINK_RE.lastIndex;
+  }
+  if (last < t.length) out.push(document.createTextNode(t.slice(last)));
+  return out;
+}
+function setBot(span, text) {
+  span.replaceChildren(...String(text || '').split('**').flatMap((t, i) => {
+    if (i % 2 === 0) return linkify(t);
+    const b = document.createElement('b'); b.append(...linkify(t)); return [b];
+  }));
+}
+
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || n;
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
+
+// ---------- Syllabus card ----------
+const SYLLABUS_RE = /syllab|silabus|subjects?\b|course structure|curriculum|credits?\b|पाठ्यक्रम|सिलेबस|विषय/i;
+function addSyllabusCard(span) {
+  const card = document.createElement('div'); card.className = 'fileCard';
+  card.innerHTML = `<div class="fileIcon">PDF</div>
+    <div class="fileInfo">
+      <div class="fileName">BCA Syllabus – SSJU Almora (2025-26)</div>
+      <div class="fileMeta">Official · all semesters, unit-wise · 89 pages · ask the college office for the PDF</div>
+    </div>`;
+  span.parentNode.appendChild(card);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ---------- Previous year question paper finder ----------
+const PAPER_RE = /papers?\b|pyq|previous year|old paper|question bank|प्रश्न ?पत्र|पेपर/i;
+const PATTERN_RE = /pattern|format|blueprint|marking|scheme|पैटर्न/i;
+const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8 };
+
+function parsePaperAsk(q) {
+  const s = q.toLowerCase();
+  let sem = null, year = null;
+  const m = s.match(/(?<!\d)(\d)\s*(?:st|nd|rd|th)?\s*(?:sem|semester|सेमेस्टर)/) || s.match(/(?:sem|semester|सेमेस्टर)\s*[-:]?\s*(\d)(?!\d)/)
+         || s.match(/\b(i{1,3}|iv|vi{0,3}|v)\s*(?:sem|semester)/);
+  if (m) sem = ROMAN[m[1]] || parseInt(m[1], 10);
+  const words = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, pehla: 1, pehle: 1, dusra: 2, dusre: 2, teesra: 3, tisra: 3 };
+  if (!sem) for (const [w, n] of Object.entries(words)) if (new RegExp(`\\b${w}\\b`).test(s) && /sem/.test(s)) { sem = n; break; }
+  const y = s.match(/\b(20\d\d)\b/);
+  if (y) year = parseInt(y[1], 10);
+  return { sem, year };
+}
+
+function addPaperCard(span, pick) {
+  const card = document.createElement('div'); card.className = 'paperCard';
+  span.parentNode.appendChild(card);
+  renderPaperCard(card, { ...pick });
+}
+
+function renderPaperCard(card, st) {
+  const all = PAPERS.papers || [];
+  const folder = safeUrl(FOLDER);
+  const sems = [...new Set(all.map(p => p.semester).filter(Boolean))].sort((a, b) => a - b);
+  if (!st.sem || !sems.includes(st.sem)) st.sem = sems[0] || null;
+  const inSem = all.filter(p => p.semester === st.sem);
+  const sessYear = {};
+  inSem.forEach(p => { if (p.session && p.session !== 'unknown') sessYear[p.session] = p.year || 0; });
+  const sessions = Object.keys(sessYear).sort((a, b) => sessYear[b] - sessYear[a] || b.localeCompare(a));
+  const wantedYear = st.year;
+  if (!st.session || !sessions.includes(st.session)) {
+    st.session = (wantedYear && (sessions.find(s => sessYear[s] === wantedYear) || sessions.find(s => s.startsWith(String(wantedYear)))))
+                 || sessions[0] || null;
+  }
+  const list = inSem.filter(p => p.session === st.session).sort((a, b) => (a.full ? 1 : 0) - (b.full ? 1 : 0) || String(a.url).localeCompare(String(b.url)));
+  let html = `<div class="pcHead">📝 Previous Year Question Papers ${folder ? `<a href="${esc(folder)}" target="_blank" rel="noopener">Open Drive folder ↗</a>` : ''}</div>`;
+  if (!all.length) { card.innerHTML = html + `<div class="pcEmpty">Open the Drive folder above to see all papers.</div>`; return; }
+  html += `<div class="pcLabel">Semester</div><div class="pcRow">` +
+    sems.map(n => `<button type="button" class="pcChip${n === st.sem ? ' on' : ''}" data-sem="${n}">Sem ${roman(n)}</button>`).join('') + `</div>`;
+  if (sessions.length) {
+    html += `<div class="pcLabel">Year (exam session)</div><div class="pcRow">` +
+      sessions.map(s => `<button type="button" class="pcChip${s === st.session ? ' on' : ''}" data-session="${esc(s)}">${esc(s)}</button>`).join('') + `</div>`;
+  }
+  if (wantedYear && sessYear[st.session] !== wantedYear && !String(st.session).startsWith(String(wantedYear)) && sessions.length) {
+    html += `<div class="pcEmpty">${wantedYear} paper for Sem ${roman(st.sem)} is not available yet — showing ${esc(st.session)}.</div>`;
+  }
+  html += `<div class="pcLabel">Available subjects — tap to open the Drive folder</div><div class="pcList">`;
+  html += list.length ? list.map(p => `
+      <a class="pcPaper" href="${esc(folder)}" target="_blank" rel="noopener">
+        <span class="fileIcon">PDF</span>
+        <span class="pcName">${esc(p.subject)}</span>
+        ${p.pages ? `<span class="pcTag">${esc(p.pages)} pages</span>` : ''}
+      </a>`).join('')
+    : `<div class="pcEmpty">No papers found for this semester yet.</div>`;
+  card.innerHTML = html + `</div>`;
+  card.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => renderPaperCard(card, { sem: +b.dataset.sem, year: wantedYear }));
+  card.querySelectorAll('[data-session]').forEach(b => b.onclick = () => renderPaperCard(card, { sem: st.sem, session: b.dataset.session }));
+}
+
+// ---------- Notes card ----------
+const NOTES_RE = /\bnotes?\b|study material|नोट्स|नोट/i;
+function addNotesCard(span, pick) {
+  const card = document.createElement('div'); card.className = 'paperCard';
+  span.parentNode.appendChild(card);
+  renderNotesCard(card, { ...pick });
+}
+// Subjects of each semester, read from the syllabus sections of the college information.
+const SYL = {};
+KB.split(/^## /m).forEach(sec => {
+  const m = sec.match(/^Syllabus – Semester (\d)/);
+  if (!m) return;
+  SYL[+m[1]] = sec.split('\n').map(l => l.match(/^- ([A-Z]+\d+) (.+?)(?: \(.*)?$/)).filter(Boolean).map(x => ({ code: x[1], name: x[2] }));
+});
+function renderNotesCard(card, st) {
+  const sems = [1, 2, 3, 4, 5, 6].filter(n => SYL[n] && SYL[n].length);
+  let html = `<div class="pcHead">🗒 Make exam notes</div>`;
+  if (!sems.length) { card.innerHTML = html + `<div class="pcEmpty">Type a subject name and I'll make notes for it.</div>`; return; }
+  if (!sems.includes(st.sem)) st.sem = sems[0];
+  html += `<div class="pcLabel">Semester</div><div class="pcRow">` +
+    sems.map(n => `<button type="button" class="pcChip${n === st.sem ? ' on' : ''}" data-sem="${n}">Sem ${roman(n)}</button>`).join('') + `</div>`;
+  html += `<div class="pcLabel">Tap a subject — then choose 5-mark or 15-mark answers</div><div class="pcList">` + SYL[st.sem].map(s => `
+      <button type="button" class="pcPaper subjBtn" data-subj="${esc(s.name)}" data-code="${esc(s.code)}">
+        <span class="fileIcon notesIcon">✎</span>
+        <span class="pcName">${esc(s.name)}</span>
+        <span class="pcTag">${esc(s.code)}</span>
+      </button>`).join('') + `</div>`;
+  card.innerHTML = html;
+  card.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => renderNotesCard(card, { sem: +b.dataset.sem }));
+  card.querySelectorAll('[data-subj]').forEach(b => b.onclick = () => ask(`${b.dataset.subj} (${b.dataset.code}, Semester ${st.sem}) notes`));
+}
+
+// ---------- Welcome screen ----------
+function showWelcome() {
+  const w = document.createElement('div'); w.id = 'welcome';
+  w.innerHTML = `<h2>👋 Namaste! How can I help?</h2>
+    <p>Ask anything about BCA — in English, हिंदी or Hinglish.</p>`;
+  chat.appendChild(w);
+}
+
+// Reply chips under the latest answer: notes options, continue, more.
+const MARKS_RE = /\b(5|15|five|fifteen)\s*-?\s*marks?\b/i;
+function addFollowUps(span, msg) {
+  const text = msg.content || '';
+  const chips = [];
+  if (msg.notesOpts) chips.push(
+    ['📝 5-mark answers', 'Make 5-mark answer notes for this subject: important questions of Unit 1 with answers of about 150–250 words each.'],
+    ['📖 15-mark answers', 'Make 15-mark answer notes for this subject: important questions of Unit 1 with answers of about 600–900 words each.'],
+    ['✅ Both 5 + 15 marks', 'Make both 5-mark and 15-mark answer notes for this subject, Unit 1.']);
+  if (msg.cut) chips.push(['▶ Continue', 'Continue exactly where you stopped.']);
+  if (/next unit/i.test(text)) chips.push(['➡ Next unit', 'next unit']);
+  if (/type\s*\W*more|more details\?|'more'/i.test(text)) chips.push(['➕ More details', 'more']);
+  if (!chips.length) return;
+  const row = document.createElement('div'); row.className = 'followUps';
+  for (const [label, q] of chips) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fuBtn'; b.textContent = label;
+    b.onclick = () => { row.remove(); ask(q); };
+    row.appendChild(b);
+  }
+  span.parentNode.appendChild(row);
+}
+
+// ---------- Save an answer as PDF or Word ----------
+let downloads = null;
+if (window.claude && window.claude.use) {
+  window.claude.use('downloads').then(d => { downloads = d; if (d) document.body.classList.add('dl'); }).catch(() => {});
+}
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] || (scripts[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => { delete scripts[src]; rej(new Error('load')); };
+    document.head.appendChild(s);
+  }));
+}
+// Split an answer into blocks: {type:'p'|'code', runs:[{t, b}]}
+function parseAnswer(text) {
+  const out = []; let code = null;
+  for (const raw of text.split('\n')) {
+    if (/^\s*```/.test(raw)) { if (code) { out.push({ type: 'code', text: code.join('\n') }); code = null; } else code = []; continue; }
+    if (code) { code.push(raw); continue; }
+    const line = raw.replace(/^(\s*)[-*] /, '$1• ').replace(/^#+\s*/, '');
+    const runs = line.split(/\*\*/).map((t, i) => ({ t, b: i % 2 === 1 })).filter(r => r.t);
+    out.push({ type: 'p', runs, q: /^\s*(\*\*)?\s*Q\d+/.test(raw) });
+  }
+  if (code) out.push({ type: 'code', text: code.join('\n') });
+  return out;
+}
+const fileBase = t => (t || 'BCA notes').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'BCA notes';
+
+async function savePdf(title, text, btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'Making PDF…';
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    const box = document.createElement('div'); box.className = 'pdfPage';
+    box.innerHTML = `<h1>${esc(title)}</h1>` + parseAnswer(text).map(b => b.type === 'code'
+      ? `<pre>${esc(b.text)}</pre>`
+      : `<p${b.q ? ' class="q"' : ''}>${b.runs.map(r => r.b ? `<b>${esc(r.t)}</b>` : esc(r.t)).join('') || '&nbsp;'}</p>`).join('');
+    const holder = document.createElement('div'); holder.className = 'pdfHolder'; holder.appendChild(box); document.body.appendChild(holder);
+    const worker = window.html2pdf().set({
+      margin: [12, 12, 16, 12], image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['p', 'pre'] },
+    }).from(box).toPdf();
+    const pdf = await worker.get('pdf');
+    const n = pdf.internal.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(9); pdf.setTextColor(120); pdf.text(`Page ${i} of ${n}`, 105, 290, { align: 'center' }); }
+    const blob = pdf.output('blob');
+    holder.remove();
+    await downloads.save({ filename: fileBase(title) + '.pdf', data: blob });
+    toast('PDF saved.');
+  } catch (e) { if (!e || e.code !== 'declined') toast(e && e.message === 'load' ? 'Could not load the PDF maker. Check the internet and try again.' : 'Could not save the PDF.'); }
+  document.querySelectorAll('.pdfHolder').forEach(h => h.remove());
+  btn.disabled = false; btn.textContent = old;
+}
+
+async function saveWord(title, text, btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'Making Word file…';
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    const x = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const run = (t, o = {}) => `<w:r><w:rPr>${o.font ? `<w:rFonts w:ascii="${o.font}" w:hAnsi="${o.font}"/>` : ''}${o.b ? '<w:b/>' : ''}${o.sz ? `<w:sz w:val="${o.sz}"/>` : ''}</w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+    let body = `<w:p><w:pPr><w:spacing w:after="240"/></w:pPr>${run(title, { b: true, sz: 36 })}</w:p>`;
+    for (const b of parseAnswer(text)) {
+      if (b.type === 'code') { for (const l of b.text.split('\n')) body += `<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${run(l, { font: 'Consolas', sz: 20 })}</w:p>`; continue; }
+      body += `<w:p><w:pPr><w:spacing w:before="${b.q ? 240 : 0}" w:after="80"/></w:pPr>${b.runs.map(r => run(r.t, { b: r.b || b.q, sz: 23 })).join('')}</w:p>`;
+    }
+    const zip = new window.JSZip();
+    zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+    const blob = await zip.generateAsync({ type: 'blob' });
+    await downloads.save({ filename: fileBase(title) + '.docx', data: blob });
+    toast('Word file saved.');
+  } catch (e) { if (!e || e.code !== 'declined') toast(e && e.message === 'load' ? 'Could not load the Word maker. Check the internet and try again.' : 'Could not save the Word file.'); }
+  btn.disabled = false; btn.textContent = old;
+}
+
+// The student asked for a PDF / Word document / download.
+const DOC_RE = /\bpdf\b|\bdocx?\b|document|\bword\s*(file|doc|format|me|mein|में)\b|\bms\s*word\b|download|पीडीएफ|डॉक्यूमेंट|डाउनलोड/i;
+const isLong = t => String(t || '').split(/\s+/).length >= 120;
+
+// Under an answer: Copy for long answers; PDF / Word only when the student asked for them
+// (saveText = the notes to put in the file, which may be an earlier answer).
+function addSaveBar(span, msg, title, saveText) {
+  const text = msg.content || '';
+  const file = saveText || '';
+  if (!file && !isLong(text)) return;
+  const row = document.createElement('div'); row.className = 'saveBar';
+  const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'saveBtn ' + cls; b.textContent = label; b.onclick = () => fn(b); row.appendChild(b); };
+  if (file) {
+    mk('⬇ PDF', 'dlBtn', b => savePdf(title, file, b));
+    mk('⬇ Word document', 'dlBtn', b => saveWord(title, file, b));
+  }
+  const copy = file || text;
+  mk('Copy', '', b => navigator.clipboard.writeText(copy.replace(/\*\*/g, '')).then(() => toast('Copied.'), () => toast('Could not copy.')));
+  span.parentNode.appendChild(row);
+}
+
+function openViewer(src) { $('viewer').querySelector('img').src = src; $('viewer').classList.add('show'); }
+$('viewer').onclick = () => $('viewer').classList.remove('show');
+
+function dataUrlToBlob(u) {
+  const [head, b64] = u.split(',');
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: head.slice(5).split(';')[0] });
+}
+
+// Build the conversation for Claude: instructions first, then the last 20 turns.
+function buildInput(messages) {
+  const turns = messages.slice(-20).map(m => {
+    let text = String(m.content || '').slice(0, 4000);
+    if (m.role === 'user' && m.thumbs && m.thumbs.length && !m.att) text = `[The student attached ${m.thumbs.length} photo/video earlier]\n` + text;
+    return { role: m.role, content: text || 'Please look at this and help me with it.' };
+  });
+  while (turns.length && turns[0].role !== 'user') turns.shift();
+  return [
+    { role: 'user', content: SYSTEM + '\n\nReply "OK" to confirm you are ready.' },
+    { role: 'assistant', content: 'OK' },
+    ...turns,
+  ];
+}
+
+async function ask(q) {
+  q = (q || '').trim();
+  if (busy || (!q && !pending.length)) return;
+  if (pending.some(p => p.loading)) { toast('Please wait, the video is still being processed.'); return; }
+  const c = current();
+  const att = pending.map(p => p.kind === 'video'
+    ? { kind: 'video', name: p.name, duration: p.duration, frames: p.frames }
+    : { kind: 'image', data: p.data });
+  const thumbs = pending.map(p => ({ src: p.thumb, full: p.kind === 'image' ? p.data : p.thumb, name: p.name, video: p.kind === 'video' }));
+  pending = []; renderPending();
+
+  const w = $('welcome'); if (w) w.remove();
+  chat.querySelectorAll('.followUps').forEach(r => r.remove());
+  bubble('user', q || '(attachment)', thumbs);
+  const userMsg = { role: 'user', content: q, thumbs };
+  if (att.length) userMsg.att = att;
+  c.messages.push(userMsg);
+  if (c.title === 'New chat') {
+    const t = q || (att[0].kind === 'video' ? '🎬 ' : '📷 ') + (thumbs[0].name || 'Attachment');
+    c.title = t.length > 40 ? t.slice(0, 40) + '…' : t;
+  }
+  chats = [c, ...chats.filter(x => x.id !== c.id)];
+  save(); renderList();
+
+  stopDictation();
+  input.value = ''; autoGrow(); busy = true; updateSend();
+  const out = bubble('bot', att.length ? 'Looking at your upload…' : '…');
+  let text = '', cut = false;
+  try {
+    if (!sample) throw { code: 'unavailable' };
+    const opts = { cache: false, onText: ({ text: t }) => { setBot(out, t); chat.scrollTop = chat.scrollHeight; } };
+    const msgs = buildInput(c.messages);
+    if (att.length) {
+      const lim = await sample.limits().catch(() => ({}));
+      if (!lim.images) throw { code: 'no_images' };
+      const blobs = [], notes = [];
+      for (const a of att) {
+        if (a.kind === 'video') { notes.push(`video "${a.name}", ${a.duration || '?'} s, ${a.frames.length} frames in order`); a.frames.forEach(f => blobs.push(dataUrlToBlob(f))); }
+        else blobs.push(dataUrlToBlob(a.data));
+      }
+      opts.images = blobs.slice(0, 20);
+      const last = msgs[msgs.length - 1];
+      last.content = `[Attached: ${opts.images.length} image(s)${notes.length ? '; ' + notes.join('; ') : ''}]\n` + last.content;
+    }
+    controller = new AbortController(); opts.signal = controller.signal;
+    const res = await sample(msgs, opts);
+    text = res.text || '';
+    if (res.truncated) cut = true;
+    setBot(out, text);
+  } catch (e) {
+    const code = e && e.code;
+    text = code === 'unavailable' || code === 'not_granted'
+      ? 'The AI isn\'t available here. Open this page on claude.ai while signed in, and allow it to ask Claude when prompted.'
+      : code === 'no_images' ? '📷 Photos and videos can\'t be read here right now. Please type your question instead.'
+      : code === 'rate_limited' ? 'Too many questions right now. Please wait a minute and try again.'
+      : (e && e.text) ? (cut = true, e.text)
+      : 'Sorry, something went wrong. Please try again.';
+    setBot(out, text);
+  }
+  delete userMsg.att;  // big images stay out of later requests and storage
+  const reply = { role: 'assistant', content: text || '(no answer)' };
+  if (cut) reply.cut = true;
+  const notesAsk = NOTES_RE.test(q) && !PAPER_RE.test(q);
+  // "sem 1 notes" (no subject named) -> subject picker; "discrete maths notes" -> 5/15-mark options.
+  const genericNotes = notesAsk && q.replace(/notes?|नोट्स|नोट|semester|sem\b|bca|please|give|me|the|for|of|all|chahiye|study|material|[0-9]|\b(st|nd|rd|th)\b|[^\wऀ-ॿ]/gi, '').trim().length < 4;
+  if (PAPER_RE.test(q) && !PATTERN_RE.test(q)) { reply.papers = parsePaperAsk(q); addPaperCard(out, reply.papers); }
+  else if (genericNotes) { reply.notes = { sem: parsePaperAsk(q).sem }; addNotesCard(out, reply.notes); }
+  else if (!notesAsk && SYLLABUS_RE.test(q)) { reply.file = 'syllabus'; addSyllabusCard(out); }
+  if (notesAsk && !genericNotes && !MARKS_RE.test(q)) reply.notesOpts = true;
+  // PDF / Word buttons only when asked: for this answer if it is the notes, else for the last long answer.
+  if (DOC_RE.test(q)) {
+    if (isLong(reply.content)) reply.saveFrom = c.messages.length;  // index this reply will get
+    else {
+      for (let i = c.messages.length - 1; i >= 0; i--) {
+        const m = c.messages[i];
+        if (m.role === 'assistant' && isLong(m.content)) { reply.saveFrom = i; break; }
+      }
+    }
+  }
+  addSaveBar(out, reply, c.title, reply.saveFrom != null ? (reply.saveFrom === c.messages.length ? reply.content : c.messages[reply.saveFrom].content) : '');
+  addFollowUps(out, reply);
+  c.messages.push(reply);
+  save();
+  busy = false; controller = null; updateSend();
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ---------- Attachments ----------
+function loadImage(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+function toJpeg(source, w, h, maxSide, quality) {
+  const s = Math.min(1, maxSide / Math.max(w, h));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(source, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', quality);
+}
+async function addImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    pending.push({ kind: 'image', name: file.name,
+      data: toJpeg(img, img.naturalWidth, img.naturalHeight, 1568, 0.85),
+      thumb: toJpeg(img, img.naturalWidth, img.naturalHeight, 240, 0.7) });
+  } catch (e) { toast(`Could not open image "${file.name}".`); }
+  finally { URL.revokeObjectURL(url); }
+}
+async function addVideo(file) {
+  const item = { kind: 'video', name: file.name, loading: true, thumb: '', frames: [] };
+  pending.push(item); renderPending();
+  const url = URL.createObjectURL(file);
+  const v = document.createElement('video');
+  v.muted = true; v.preload = 'auto'; v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(rej, 15000); });
+    const dur = isFinite(v.duration) ? v.duration : 0;
+    item.duration = Math.round(dur);
+    const n = dur < 10 ? 4 : 8;
+    for (let i = 0; i < n; i++) {
+      v.currentTime = dur ? (i + 0.5) * dur / n : 0;
+      await new Promise(res => { v.onseeked = res; setTimeout(res, 3000); });
+      item.frames.push(toJpeg(v, v.videoWidth, v.videoHeight, 1024, 0.8));
+      if (i === 0) item.thumb = toJpeg(v, v.videoWidth, v.videoHeight, 240, 0.7);
+      if (!dur) break;
+    }
+    item.loading = false;
+  } catch (e) {
+    pending = pending.filter(p => p !== item);
+    toast(`Could not read video "${file.name}". Try an MP4 or WebM file.`);
+  } finally { URL.revokeObjectURL(url); }
+  renderPending();
+}
+async function addFiles(files) {
+  for (const f of files) {
+    if (pending.length >= MAX_ATT) { toast(`You can attach up to ${MAX_ATT} files at once.`); break; }
+    if (f.type.startsWith('image/')) await addImage(f);
+    else if (f.type.startsWith('video/')) await addVideo(f);
+    else toast(`"${f.name}" is not a photo or video.`);
+    renderPending();
+  }
+}
+const LOADING_SVG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="#999"/><text x="36" y="42" font-size="12" text-anchor="middle" fill="#fff">loading</text></svg>');
+function renderPending() {
+  pendingEl.innerHTML = '';
+  pending.forEach(p => {
+    const d = document.createElement('div'); d.className = 'pItem' + (p.loading ? ' loading' : '');
+    const img = document.createElement('img'); img.src = p.thumb || LOADING_SVG; img.title = p.name; img.alt = p.name;
+    d.appendChild(img);
+    if (p.kind === 'video') { const t = document.createElement('span'); t.className = 'vidTag'; t.textContent = p.loading ? '…' : '▶'; d.appendChild(t); }
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.title = 'Remove';
+    x.onclick = () => { pending = pending.filter(q => q !== p); renderPending(); };
+    d.appendChild(x);
+    pendingEl.appendChild(d);
+  });
+  updateSend();
+}
+$('attach').onclick = () => fileEl.click();
+fileEl.onchange = () => { addFiles([...fileEl.files]); fileEl.value = ''; };
+input.addEventListener('paste', e => {
+  const files = [...((e.clipboardData && e.clipboardData.files) || [])];
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
+form.addEventListener('dragover', e => { e.preventDefault(); form.classList.add('drag'); });
+form.addEventListener('dragleave', () => form.classList.remove('drag'));
+form.addEventListener('drop', e => { e.preventDefault(); form.classList.remove('drag'); addFiles([...e.dataTransfer.files]); });
+
+// ---------- Composer ----------
+function autoGrow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 200) + 'px'; }
+function updateSend() { send.disabled = busy || !(input.value.trim() || pending.length); }
+input.addEventListener('input', () => { autoGrow(); updateSend(); });
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
+});
+form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+updateSend();
+
+// ---------- Dictation ----------
+// The mic button is always shown. While it listens, the send arrow is hidden and the mic
+// becomes a stop button. Words only go into the box while the mic is on (dictOn); sending
+// a message or switching chats turns it off, so old words never come back.
+const micBtn = $('mic');
+let dict = null, dictChecked = false, listening = false, dictOn = false, before = '', finals = '';
+const MIC_TITLE = 'Voice typing: speak and the words appear in the box';
+micBtn.title = MIC_TITLE;
+function setListening(on) {
+  listening = on;
+  form.classList.toggle('voice', on);
+  micBtn.title = on ? 'Stop voice typing' : MIC_TITLE;
+  micBtn.setAttribute('aria-label', on ? 'Stop voice typing' : 'Voice typing');
+  micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function showDict() {
+  if (!dictOn) return;
+  input.value = before + finals; autoGrow(); updateSend();
+}
+function stopDictation() {
+  dictOn = false; before = ''; finals = '';
+  if (dict && listening) dict.stop().catch(() => {});
+  setListening(false);
+}
+if (window.claude && window.claude.use) {
+  window.claude.use('dictation').then(d => {
+    dictChecked = true;
+    if (!d) return;
+    dict = d;
+    d.onPartial(({ text }) => { if (!dictOn) return; input.value = before + finals + text; autoGrow(); updateSend(); });
+    d.onFinal(({ text }) => { if (!dictOn) return; finals += text + ' '; showDict(); });
+    d.onState(({ state }) => {
+      const on = state === 'listening';
+      if (!on && dictOn) { showDict(); dictOn = false; input.focus(); }
+      setListening(on && dictOn);
+    });
+  }).catch(() => { dictChecked = true; });
+} else dictChecked = true;
+// Typing by hand while the mic is on: keep what was typed, add new speech after it.
+input.addEventListener('input', () => {
+  if (dictOn) { before = input.value ? input.value.replace(/\s*$/, ' ') : ''; finals = ''; }
+});
+micBtn.addEventListener('click', () => {
+  if (!dict) {
+    toast(dictChecked
+      ? 'Voice typing works in Chrome or Edge, or in the Claude desktop app. You can keep typing here.'
+      : 'Voice typing is still starting. Please try again in a moment.');
+    return;
+  }
+  if (listening) { dict.stop().catch(() => {}); return; }
+  before = input.value ? input.value.replace(/\s*$/, ' ') : ''; finals = ''; dictOn = true;
+  setListening(true);
+  dict.start().catch(e => {
+    dictOn = false; setListening(false);
+    if (e && e.code === 'not_granted') toast('Microphone not allowed. You can keep typing.');
+    else if (!(e && e.code === 'dismissed')) toast('Could not start voice typing. Please try again.');
+  });
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('viewer').classList.remove('show'); });
+
+// Always start on a fresh home screen; earlier chats stay in the side list.
+newChat();
+}
+</script>
+</body>
+</html>

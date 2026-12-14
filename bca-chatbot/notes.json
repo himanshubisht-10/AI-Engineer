@@ -1,0 +1,54 @@
+{
+ "notes": [
+  {
+   "semester": 1,
+   "subject": "Mathematics Foundations to Computer Science - I",
+   "code": "CC101",
+   "url": "/static/notes/sem1/01_Mathematics_Foundations_to_Computer_Science_I.pdf",
+   "kb": 773
+  },
+  {
+   "semester": 1,
+   "subject": "Problem Solving Techniques",
+   "code": "SEC101",
+   "url": "/static/notes/sem1/02_Problem_Solving_Techniques.pdf",
+   "kb": 728
+  },
+  {
+   "semester": 1,
+   "subject": "Computer Architecture",
+   "code": "CC102",
+   "url": "/static/notes/sem1/03_Computer_Architecture.pdf",
+   "kb": 1083
+  },
+  {
+   "semester": 1,
+   "subject": "General English - I",
+   "code": "AEC101",
+   "url": "/static/notes/sem1/04_General_English_I.pdf",
+   "kb": 796
+  },
+  {
+   "semester": 1,
+   "subject": "Indian Health, Wellness and Psychology (including Ayurved)",
+   "code": "MDE101",
+   "url": "/static/notes/sem1/05_Indian_Health_Wellness_and_Psychology_including_Ayurved.pdf",
+   "kb": 694
+  },
+  {
+   "semester": 1,
+   "subject": "Environmental Science and Sustainability",
+   "code": "VAC101",
+   "url": "/static/notes/sem1/06_Environmental_Science_and_Sustainability.pdf",
+   "kb": 671
+  },
+  {
+   "semester": 1,
+   "subject": "All subjects (one PDF)",
+   "code": "",
+   "all": true,
+   "url": "/static/notes/sem1/Semester_1_All_Subjects.pdf",
+   "kb": 4194
+  }
+ ]
+}

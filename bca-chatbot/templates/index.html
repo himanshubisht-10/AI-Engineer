@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BCA Help Desk</title>
+<style>
+  :root { --bg:#f7f6f2; --card:#fff; --text:#1f1e1c; --muted:#75716a; --brand:#c96442; --brand2:#2f5bea; --bot:transparent; --userbg:#ebe8e0; --border:#e3e0d8; --side:#efede6; --danger:#e5484d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#262624; --card:#30302e; --text:#ecebe6; --muted:#a6a39b; --brand:#d97757; --userbg:#141413; --border:#45443f; --side:#1f1e1d; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--text); }
+  .layout { display:flex; height:100vh; }
+
+  /* Sidebar: chat list */
+  aside { width:260px; flex-shrink:0; background:var(--side); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:12px; gap:10px; }
+  #newChat { padding:10px; border:0; border-radius:10px; background:var(--brand); color:#fff; font-size:.95rem; cursor:pointer; font-weight:600; }
+  .listTitle { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:4px 4px 0; }
+  #chatList { list-style:none; margin:0; padding:0; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:2px; }
+  #chatList li { display:flex; align-items:center; border-radius:8px; }
+  #chatList li.active, #chatList li:hover { background:var(--card); }
+  .chatName { flex:1; min-width:0; padding:9px 10px; border:0; background:transparent; color:var(--text); text-align:left; cursor:pointer; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .del { border:0; background:transparent; cursor:pointer; padding:6px 8px; font-size:.95rem; opacity:.45; border-radius:6px; }
+  .del:hover { opacity:1; background:#fff; }
+  #clearAll { border:0; background:transparent; color:var(--muted); font-size:.8rem; cursor:pointer; padding:6px; }
+  #clearAll:hover { color:var(--text); }
+  @media (prefers-color-scheme: dark) { #clearAll:hover { color:#fff; } }
+
+  /* Main */
+  .app { flex:1; min-width:0; max-width:820px; margin:0 auto; display:flex; flex-direction:column; padding:16px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:12px; }
+  h1 { font-size:1.15rem; margin:0; white-space:nowrap; font-weight:600; }
+  #menu { display:none; }
+  .badge { font-size:.75rem; color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:2px 10px; white-space:nowrap; }
+  .tools { display:flex; align-items:center; gap:8px; }
+  .small { width:34px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
+  svg { display:block; }
+
+  #chat { flex:1; overflow-y:auto; padding:8px 0 16px; display:flex; flex-direction:column; gap:14px; }
+  .msg { max-width:85%; line-height:1.6; white-space:pre-wrap; word-wrap:break-word; }
+  .user { align-self:flex-end; background:var(--userbg); padding:10px 14px; border-radius:16px; }
+  .bot { align-self:flex-start; padding:2px 4px; }
+  .msg .atts { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; justify-content:flex-end; }
+  .msg .atts img { width:120px; height:90px; object-fit:cover; border-radius:10px; border:1px solid var(--border); cursor:zoom-in; }
+  .thumbWrap { position:relative; }
+  .vidTag { position:absolute; left:6px; bottom:6px; background:rgba(0,0,0,.65); color:#fff; font-size:.7rem; padding:1px 6px; border-radius:6px; }
+
+
+  /* Claude-style composer */
+  #composer { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:10px 10px 8px 14px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+  #composer.drag { border-color:var(--brand); border-style:dashed; }
+  #pending { display:flex; flex-wrap:wrap; gap:8px; }
+  #pending:not(:empty) { margin-bottom:8px; }
+  .pItem { position:relative; }
+  .pItem img { width:72px; height:72px; object-fit:cover; border-radius:10px; border:1px solid var(--border); display:block; }
+  .pItem .x { position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; border:0; background:var(--text); color:var(--bg); cursor:pointer; font-size:.75rem; line-height:22px; padding:0; }
+  .pItem.loading img { opacity:.4; }
+  textarea { width:100%; border:0; outline:none; resize:none; background:transparent; color:var(--text); font:inherit; font-size:1rem; line-height:1.5; max-height:200px; padding:4px 0; }
+  .row { display:flex; align-items:center; gap:6px; margin-top:4px; }
+  .spacer { flex:1; }
+  .cbtn { width:36px; height:36px; border-radius:50%; border:0; background:transparent; color:var(--muted); cursor:pointer; display:grid; place-items:center; }
+  .cbtn:hover { background:var(--userbg); color:var(--text); }
+  .langPill { height:30px; padding:0 12px; border-radius:99px; border:1px solid var(--border); background:transparent; color:var(--muted); font-size:.8rem; cursor:pointer; }
+  .langPill:hover { color:var(--text); background:var(--userbg); }
+  #mic.listening { background:var(--danger); color:#fff; animation:pulse 1s infinite; }
+  /* One round button: voice wave when empty, send arrow when there is text (like ChatGPT) */
+  #send { width:36px; height:36px; border-radius:50%; border:0; background:var(--text); color:var(--bg); cursor:pointer; display:grid; place-items:center; transition:transform .1s; }
+  #send:hover { transform:scale(1.06); }
+  #send:disabled { opacity:.35; cursor:default; transform:none; }
+  .hint { font-size:.72rem; color:var(--muted); text-align:center; margin-top:6px; }
+  @keyframes pulse { 50% { opacity:.6; } }
+
+  /* Syllabus download card */
+  .fileCard { display:flex; align-items:center; gap:12px; margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); max-width:420px; white-space:normal; }
+  .fileIcon { width:40px; height:48px; border-radius:6px; background:#e5484d; color:#fff; font-size:.7rem; font-weight:700; display:grid; place-items:center; flex-shrink:0; }
+  .fileInfo { flex:1; min-width:0; }
+  .fileName { font-weight:600; font-size:.92rem; line-height:1.3; }
+  .fileMeta { font-size:.75rem; color:var(--muted); }
+  .fileBtns { display:flex; gap:6px; flex-shrink:0; }
+  .fileBtns a { font-size:.8rem; padding:6px 10px; border-radius:8px; text-decoration:none; border:1px solid var(--border); color:var(--text); }
+  .fileBtns a.primary { background:var(--text); color:var(--bg); border-color:var(--text); }
+  /* Question paper finder */
+  .paperCard { margin-top:10px; padding:12px 14px; border:1px solid var(--border); border-radius:14px; background:var(--card); max-width:560px; white-space:normal; }
+  .pcHead { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:600; margin-bottom:8px; }
+  .pcHead a { font-size:.78rem; font-weight:400; color:var(--muted); }
+  .pcLabel { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:8px 0 5px; }
+  .pcRow { display:flex; flex-wrap:wrap; gap:6px; }
+  .pcChip { border:1px solid var(--border); background:transparent; color:var(--text); border-radius:99px; padding:5px 12px; font-size:.85rem; cursor:pointer; }
+  .pcChip:hover { border-color:var(--text); }
+  .pcChip.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+  .pcList { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+  .pcPaper { display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); }
+  .pcPaper:hover { border-color:var(--text); }
+  .pcPaper .fileIcon { width:30px; height:36px; font-size:.6rem; border-radius:5px; }
+  .pcPaper .pcName { flex:1; min-width:0; font-size:.9rem; }
+  .pcTag { font-size:.68rem; color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:1px 7px; white-space:nowrap; }
+  .pcEmpty { font-size:.85rem; color:var(--muted); padding:4px 0; }
+
+  .pcPaper .dl { font-size:.75rem; padding:3px 8px; border:1px solid var(--border); border-radius:7px; color:var(--text); text-decoration:none; }
+  .pcPaper .dl:hover { border-color:var(--text); }
+  .notesIcon { background:#2f5bea; }
+
+  /* Welcome screen + quick replies */
+  #welcome { margin:auto 0; text-align:center; padding:24px 8px; white-space:normal; }
+  #welcome h2 { font-size:1.6rem; font-weight:600; margin:0 0 6px; }
+  #welcome p { color:var(--muted); margin:0 0 22px; }
+  .quick { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:640px; margin:0 auto; }
+  .qBtn { border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:12px; padding:10px 14px; font:inherit; font-size:.9rem; cursor:pointer; text-align:left; }
+  .qBtn:hover { border-color:var(--brand); }
+  .qBtn small { display:block; color:var(--muted); font-size:.75rem; margin-top:1px; }
+  .followUps { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; white-space:normal; }
+  .fuBtn { border:1px solid var(--border); background:transparent; color:var(--text); border-radius:99px; padding:5px 12px; font:inherit; font-size:.82rem; cursor:pointer; }
+  .fuBtn:hover { border-color:var(--brand); color:var(--brand); }
+
+  /* Image viewer */
+  #viewer { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; cursor:zoom-out; }
+  #viewer.show { display:flex; }
+  #viewer img { max-width:94vw; max-height:92vh; border-radius:8px; }
+
+  /* Voice mode */
+  #voice { position:fixed; inset:0; z-index:20; background:var(--bg); display:none; flex-direction:column; align-items:center; padding:20px 16px 36px; }
+  #voice.show { display:flex; animation:fadeIn .2s ease-out; }
+  @keyframes fadeIn { from { opacity:0; } }
+  .vTop { width:100%; max-width:720px; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:.9rem; }
+  .orbWrap { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px; width:100%; }
+  #orb { --s:1; width:min(220px, 55vw); aspect-ratio:1; border-radius:50%; position:relative; overflow:hidden; cursor:pointer;
+         background:radial-gradient(circle at 50% 115%, #2f6bff 0%, #7fb2ff 40%, #d9ebff 70%, #f4f9ff 100%);
+         box-shadow:0 18px 70px rgba(47,107,255,.35), inset 0 -10px 30px rgba(20,60,200,.25);
+         transform:scale(var(--s)); transition:transform .09s linear, filter .3s, opacity .3s; }
+  #orb::before { content:''; position:absolute; inset:-35%; filter:blur(22px); animation:swirl 7s linear infinite;
+                 background:conic-gradient(from 0deg, transparent 0 15%, rgba(255,255,255,.85) 25%, transparent 38%, rgba(90,150,255,.75) 55%, transparent 68%, rgba(255,255,255,.6) 82%, transparent 92%); }
+  #orb::after { content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 32% 24%, rgba(255,255,255,.95), transparent 38%); }
+  #orb.thinking::before { animation-duration:1.4s; }
+  #orb.speaking::before { animation-duration:3s; }
+  #orb.muted { filter:grayscale(1); opacity:.45; }
+  @keyframes swirl { to { transform:rotate(360deg); } }
+  #vStatus { font-size:1.05rem; font-weight:600; text-align:center; min-height:1.4em; }
+  #vText { max-width:600px; min-height:3em; text-align:center; color:var(--muted); line-height:1.55; max-height:28vh; overflow-y:auto; white-space:pre-wrap; padding:0 8px; }
+  .vControls { display:flex; gap:22px; align-items:center; }
+  .vBtn { width:60px; height:60px; border-radius:50%; border:0; background:var(--userbg); color:var(--text); cursor:pointer; display:grid; place-items:center; transition:transform .1s; }
+  .vBtn:hover { transform:scale(1.06); }
+  .vBtn.off { background:var(--danger); color:#fff; }
+  #vEnd { background:var(--text); color:var(--bg); }
+
+  @media (max-width: 720px) {
+    aside { position:fixed; inset:0 auto 0 0; z-index:10; transform:translateX(-100%); transition:transform .2s; box-shadow:2px 0 12px rgba(0,0,0,.2); }
+    aside.open { transform:none; }
+    #menu { display:block; }
+    h1 { font-size:1rem; }
+    .msg { max-width:95%; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar">
+    <button id="newChat">＋ New chat</button>
+    <div class="listTitle">Your chats</div>
+    <ul id="chatList"></ul>
+    <button id="clearAll">🗑 Delete all chats</button>
+  </aside>
+
+  <div class="app">
+    <header>
+      <button class="small" id="menu" title="Chats">☰</button>
+      <h1>🎓 BCA Help Desk</h1>
+      <div class="tools">
+        <span class="badge" id="mode">…</span>
+      </div>
+    </header>
+    <div id="chat"></div>
+
+    <form id="composer">
+      <div id="pending"></div>
+      <textarea id="input" rows="1" placeholder="Ask about BCA, or attach a photo/video… / अपना सवाल पूछें…"></textarea>
+      <div class="row">
+        <button type="button" class="cbtn" id="attach" title="Add photos or videos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+        <button type="button" class="langPill" id="langBtn" title="Voice language — tap to switch">English</button>
+        <div class="spacer"></div>
+        <button type="button" class="cbtn" id="mic" title="Dictate — speak and the words appear in the box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>
+        </button>
+        <button type="button" id="send" title="Voice mode"></button>
+      </div>
+    </form>
+    <div class="hint">Enter to send · Shift+Enter for new line · paste or drop images here</div>
+  </div>
+</div>
+
+<div id="viewer"><img alt=""></div>
+
+<div id="voice" role="dialog" aria-label="Voice mode">
+  <div class="vTop">
+    <span>🎓 BCA Help Desk</span>
+    <button type="button" class="langPill" id="vLangBtn" title="Voice language — tap to switch">English</button>
+  </div>
+  <div class="orbWrap">
+    <div id="orb" title="Tap to interrupt"></div>
+    <div id="vStatus"></div>
+    <div id="vText"></div>
+  </div>
+  <div class="vControls">
+    <button class="vBtn" id="vMute" title="Mute microphone"></button>
+    <button class="vBtn" id="vEnd" title="End voice mode">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const chat = $('chat'), form = $('composer'), input = $('input'), send = $('send'),
+      chatList = $('chatList'), sidebar = $('sidebar'), pendingEl = $('pending'), fileEl = $('file');
+const STORE_KEY = 'bca-chats';
+const MAX_ATT = 10;
+let busy = false;
+let pending = [];   // attachments waiting to be sent
+
+fetch('/api/mode').then(r => r.json()).then(d => {
+  $('mode').textContent = d.mode === 'ai' ? 'AI mode' : 'Offline mode';
+}).catch(() => {});
+
+// ---------- Saved chats (kept in this browser) ----------
+let chats = [], currentId = null;
+try { chats = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { chats = []; }
+// Full images ("att") stay in memory only; small thumbnails are saved so old chats still show them.
+function save() {
+  const json = JSON.stringify(chats, (k, v) => k === 'att' ? undefined : v);
+  try { localStorage.setItem(STORE_KEY, json); }
+  catch (e) {  // storage full: drop thumbnails from older chats and retry
+    chats.slice(1).forEach(c => c.messages.forEach(m => delete m.thumbs));
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(chats, (k, v) => k === 'att' ? undefined : v)); } catch (e2) {}
+  }
+}
+const current = () => chats.find(c => c.id === currentId);
+
+function newChat() {
+  if (busy) return;
+  const empty = chats.find(c => c.messages.length === 0);
+  if (empty) { openChat(empty.id); return; }
+  const c = { id: Date.now().toString(36), title: 'New chat', messages: [] };
+  chats.unshift(c); save(); openChat(c.id);
+}
+
+function openChat(id) {
+  if (busy) return;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  currentId = id;
+  chat.innerHTML = '';
+  const msgs = current().messages;
+  if (!msgs.length) showWelcome();
+  msgs.forEach((m, i) => {
+    const span = bubble(m.role === 'user' ? 'user' : 'bot', m.content.replace(/\*\*/g, ''), m.thumbs);
+    if (m.file === 'syllabus') addSyllabusCard(span);
+    if (m.papers) addPaperCard(span, m.papers);
+    if (m.notes) addNotesCard(span, m.notes);
+    if (m.role === 'assistant' && i === msgs.length - 1) addFollowUps(span, m.content);
+  });
+  renderList();
+  sidebar.classList.remove('open');
+  input.focus();
+}
+
+function deleteChat(id) {
+  if (busy) return;
+  const c = chats.find(x => x.id === id);
+  chats = chats.filter(x => x.id !== id); save();
+  if (id === currentId) { chats.length ? openChat(chats[0].id) : newChat(); }
+  else renderList();
+}
+
+function renderList() {
+  chatList.innerHTML = '';
+  for (const c of chats) {
+    const li = document.createElement('li');
+    if (c.id === currentId) li.className = 'active';
+    const name = document.createElement('button');
+    name.className = 'chatName'; name.textContent = c.title; name.title = c.title;
+    name.onclick = () => openChat(c.id);
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = '🗑'; del.title = 'Delete this chat';
+    del.onclick = () => deleteChat(c.id);
+    li.append(name, del); chatList.appendChild(li);
+  }
+}
+
+$('newChat').onclick = newChat;
+$('clearAll').onclick = () => {
+  if (busy) return;
+  chats = []; save(); newChat();
+};
+$('menu').onclick = () => sidebar.classList.toggle('open');
+
+// ---------- Messages ----------
+function bubble(cls, text, thumbs) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  if (thumbs && thumbs.length) {
+    const row = document.createElement('div'); row.className = 'atts';
+    for (const t of thumbs) {
+      const w = document.createElement('div'); w.className = 'thumbWrap';
+      const img = document.createElement('img'); img.src = t.src; img.alt = t.name || 'attachment';
+      img.onclick = () => openViewer(t.full || t.src);
+      w.appendChild(img);
+      if (t.video) { const tag = document.createElement('span'); tag.className = 'vidTag'; tag.textContent = '▶ video'; w.appendChild(tag); }
+      row.appendChild(w);
+    }
+    d.appendChild(row);
+  }
+  const span = document.createElement('span'); span.textContent = text; d.appendChild(span);
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  return span;
+}
+
+// ---------- Syllabus PDF card: shown under answers about the syllabus ----------
+const SYLLABUS_PDF = '/static/BCA_Syllabus_SSJU_2025-26.pdf';
+const SYLLABUS_RE = /syllab|silabus|subjects?\b|course structure|curriculum|pdf|credits?\b|पाठ्यक्रम|सिलेबस|विषय/i;
+function addSyllabusCard(span) {
+  const card = document.createElement('div'); card.className = 'fileCard';
+  card.innerHTML = `
+    <div class="fileIcon">PDF</div>
+    <div class="fileInfo">
+      <div class="fileName">BCA Syllabus – SSJU Almora (2025-26)</div>
+      <div class="fileMeta">Official · All semesters, unit-wise · 89 pages · 24 MB</div>
+    </div>
+    <div class="fileBtns">
+      <a href="${SYLLABUS_PDF}" target="_blank" rel="noopener">Open</a>
+      <a class="primary" href="${SYLLABUS_PDF}" download>Download</a>
+    </div>`;
+  span.parentNode.appendChild(card);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ---------- Previous year question paper finder ----------
+const PAPER_RE = /papers?\b|pyq|previous year|old paper|question bank|प्रश्न ?पत्र|पेपर/i;
+const PATTERN_RE = /pattern|format|blueprint|marking|scheme|पैटर्न/i;
+const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8 };
+let papersData = null;
+const papersReady = fetch('/api/papers').then(r => r.json())
+  .then(d => { papersData = d; }).catch(() => { papersData = { papers: [] }; });
+
+// "1 semester 2025 paper", "sem 3 2023 pyq", "first sem", "II sem" -> {sem, year}
+function parsePaperAsk(q) {
+  const s = q.toLowerCase();
+  let sem = null, year = null;
+  const m = s.match(/(?<!\d)(\d)\s*(?:st|nd|rd|th)?\s*(?:sem|semester|सेमेस्टर)/) || s.match(/(?:sem|semester|सेमेस्टर)\s*[-:]?\s*(\d)(?!\d)/)
+         || s.match(/\b(i{1,3}|iv|vi{0,3}|v)\s*(?:sem|semester)/);
+  if (m) sem = ROMAN[m[1]] || parseInt(m[1], 10);
+  const words = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, pehla: 1, pehle: 1, dusra: 2, dusre: 2, teesra: 3, tisra: 3 };
+  if (!sem) for (const [w, n] of Object.entries(words)) if (new RegExp(`\\b${w}\\b`).test(s) && /sem/.test(s)) { sem = n; break; }
+  const y = s.match(/\b(20\d\d)\b/);
+  if (y) year = parseInt(y[1], 10);
+  return { sem, year };
+}
+
+function addPaperCard(span, pick) {
+  const card = document.createElement('div'); card.className = 'paperCard';
+  card.innerHTML = '<div class="pcEmpty">Loading question papers…</div>';
+  span.parentNode.appendChild(card);
+  papersReady.then(() => renderPaperCard(card, { ...pick }));
+}
+
+function renderPaperCard(card, st) {
+  const all = papersData.papers || [];
+  const folder = papersData.folder;
+  const sems = [...new Set(all.map(p => p.semester).filter(Boolean))].sort((a, b) => a - b);
+  if (!st.sem || !sems.includes(st.sem)) st.sem = st.sem && !sems.includes(st.sem) ? st.sem : (sems[0] || null);
+  const inSem = all.filter(p => p.semester === st.sem);
+  // Exam sessions, newest first ("2024-25" = Examination-2024-2025).
+  const sessYear = {};
+  inSem.forEach(p => { if (p.session && p.session !== 'unknown') sessYear[p.session] = p.year || 0; });
+  const sessions = Object.keys(sessYear).sort((a, b) => sessYear[b] - sessYear[a] || b.localeCompare(a));
+  const wantedYear = st.year;
+  if (!st.session || !sessions.includes(st.session)) {
+    // Match an asked year to a session: "2025" -> 2024-25 (its exam year), else a session starting in 2025.
+    st.session = (wantedYear && (sessions.find(s => sessYear[s] === wantedYear) || sessions.find(s => s.startsWith(String(wantedYear)))))
+                 || sessions[0] || null;
+  }
+  const list = inSem.filter(p => p.session === st.session)
+    .sort((a, b) => (a.full ? 1 : 0) - (b.full ? 1 : 0) || a.url.localeCompare(b.url));
+
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || n;
+  let html = `<div class="pcHead">📝 Previous Year Question Papers <a href="${esc(folder)}" target="_blank" rel="noopener">Open full Drive folder ↗</a></div>`;
+  if (!all.length) {
+    card.innerHTML = html + `<div class="pcEmpty">The paper list isn't loaded yet. Open the Drive folder above to see all papers.</div>`;
+    return;
+  }
+  html += `<div class="pcLabel">Semester</div><div class="pcRow">` +
+    sems.map(n => `<button class="pcChip${n === st.sem ? ' on' : ''}" data-sem="${n}">Sem ${roman(n)}</button>`).join('') + `</div>`;
+  if (sessions.length) {
+    html += `<div class="pcLabel">Year (exam session)</div><div class="pcRow">` +
+      sessions.map(s => `<button class="pcChip${s === st.session ? ' on' : ''}" data-session="${esc(s)}">${esc(s)}</button>`).join('') + `</div>`;
+  }
+  if (wantedYear && sessYear[st.session] !== wantedYear && !String(st.session).startsWith(String(wantedYear)) && sessions.length) {
+    html += `<div class="pcEmpty">${wantedYear} paper for Sem ${roman(st.sem)} is not available yet — showing ${esc(st.session)}.</div>`;
+  }
+  const syl = list.find(p => !p.full);
+  html += `<div class="pcLabel">Subject — tap to open${syl ? ` · ${syl.syllabus === 'new' ? 'new syllabus' : 'old syllabus'}` : ''}</div><div class="pcList">`;
+  html += list.length ? list.map(p => `
+      <a class="pcPaper" href="${esc(p.url)}" target="_blank" rel="noopener">
+        <span class="fileIcon">PDF</span>
+        <span class="pcName">${esc(p.subject)}</span>
+        ${p.pages ? `<span class="pcTag">${p.pages} pages</span>` : ''}
+        ${p.full ? '<span class="pcTag">Drive</span>' : ''}
+      </a>`).join('')
+    : `<div class="pcEmpty">No papers found for this semester yet.</div>`;
+  html += `</div>`;
+  card.innerHTML = html;
+  card.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => renderPaperCard(card, { sem: +b.dataset.sem, year: wantedYear }));
+  card.querySelectorAll('[data-session]').forEach(b => b.onclick = () => renderPaperCard(card, { sem: st.sem, session: b.dataset.session }));
+  chat.scrollTop = chat.scrollHeight;
+}
+
+
+// ---------- Notes finder: semester-wise subject notes (PDF) ----------
+const NOTES_RE = /\bnotes?\b|study material|नोट्स|नोट/i;
+let notesData = null;
+const notesReady = fetch('/api/notes').then(r => r.json())
+  .then(d => { notesData = d; }).catch(() => { notesData = { notes: [] }; });
+
+function addNotesCard(span, pick) {
+  const card = document.createElement('div'); card.className = 'paperCard';
+  card.innerHTML = '<div class="pcEmpty">Loading notes…</div>';
+  span.parentNode.appendChild(card);
+  notesReady.then(() => renderNotesCard(card, { ...pick }));
+}
+
+function renderNotesCard(card, st) {
+  const all = notesData.notes || [];
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n] || n;
+  let html = `<div class="pcHead">🗒 BCA Notes <a href="${SYLLABUS_PDF}" target="_blank" rel="noopener">Syllabus PDF ↗</a></div>`;
+  const sems = [...new Set(all.map(n => n.semester))].sort((a, b) => a - b);
+  if (!sems.length) {
+    card.innerHTML = html + `<div class="pcEmpty">Notes are being prepared and will appear here soon. Meanwhile, ask me any topic and I'll explain it.</div>`;
+    return;
+  }
+  const asked = st.sem;
+  if (!sems.includes(st.sem)) st.sem = sems[0];
+  html += `<div class="pcLabel">Semester</div><div class="pcRow">` +
+    [1, 2, 3, 4, 5, 6].map(n => sems.includes(n)
+      ? `<button class="pcChip${n === st.sem ? ' on' : ''}" data-sem="${n}">Sem ${roman(n)}</button>`
+      : `<button class="pcChip" disabled style="opacity:.4;cursor:default" title="Coming soon">Sem ${roman(n)}</button>`).join('') + `</div>`;
+  if (asked && asked !== st.sem) html += `<div class="pcEmpty">Sem ${roman(asked)} notes are coming soon — showing Sem ${roman(st.sem)}.</div>`;
+  const list = all.filter(n => n.semester === st.sem);
+  html += `<div class="pcLabel">Subject — tap to open</div><div class="pcList">` + list.map(n => `
+      <a class="pcPaper" href="${esc(n.url)}" target="_blank" rel="noopener">
+        <span class="fileIcon notesIcon">PDF</span>
+        <span class="pcName">${n.all ? '<b>📦 ' + esc(n.subject) + '</b>' : esc(n.subject)}${n.code ? ` <span class="pcTag">${esc(n.code)}</span>` : ''}</span>
+        ${n.kb ? `<span class="pcTag">${n.kb >= 1024 ? (n.kb / 1024).toFixed(1) + ' MB' : n.kb + ' KB'}</span>` : ''}
+        <span class="dl" data-dl="${esc(n.url)}" title="Download">⬇</span>
+      </a>`).join('') + `</div>`;
+  card.innerHTML = html;
+  card.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => renderNotesCard(card, { sem: +b.dataset.sem }));
+  card.querySelectorAll('[data-dl]').forEach(b => b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const a = document.createElement('a'); a.href = b.dataset.dl; a.download = ''; a.click();
+  });
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ---------- Welcome screen with quick-reply buttons ----------
+const QUICK = [
+  ['🎓 What is BCA?', 'BCA kya hai?', 'New to BCA? Start here'],
+  ['💰 Fees', 'What are the BCA fees?', 'Semester-wise fees'],
+  ['📖 Syllabus', 'Show me the BCA syllabus', 'Subjects + official PDF'],
+  ['🗒 Notes', 'Semester 1 notes', 'Subject-wise PDF notes'],
+  ['📝 Previous papers', 'Previous year question papers', 'PYQ for every semester'],
+  ['📋 Admission', 'How do I get admission in BCA?', 'Steps & documents'],
+  ['🚀 Career roadmap', 'BCA roadmap year by year for an IT job', 'What to learn each year'],
+  ['💼 Jobs after BCA', 'What jobs can I get after BCA?', 'Roles, companies, salary'],
+];
+function showWelcome() {
+  const w = document.createElement('div'); w.id = 'welcome';
+  w.innerHTML = `<h2>👋 Namaste! How can I help?</h2>
+    <p>Ask anything about BCA — in English, हिंदी or Hinglish. Or tap a topic:</p>
+    <div class="quick"></div>`;
+  const box = w.querySelector('.quick');
+  for (const [label, q, sub] of QUICK) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'qBtn';
+    b.innerHTML = `${label}<small>${sub}</small>`;
+    b.onclick = () => ask(q);
+    box.appendChild(b);
+  }
+  chat.appendChild(w);
+}
+
+// Small reply chips under the latest answer.
+function addFollowUps(span, text) {
+  const chips = [];
+  if (/type\s*\W*more|more details\?|'more'/i.test(text)) chips.push(['➕ More details', 'more']);
+  if (!chips.length) return;
+  const row = document.createElement('div'); row.className = 'followUps';
+  for (const [label, q] of chips) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fuBtn'; b.textContent = label;
+    b.onclick = () => { row.remove(); ask(q); };
+    row.appendChild(b);
+  }
+  span.parentNode.appendChild(row);
+}
+
+function openViewer(src) { $('viewer').querySelector('img').src = src; $('viewer').classList.add('show'); }
+$('viewer').onclick = () => $('viewer').classList.remove('show');
+
+async function ask(q, onText) {
+  q = (q || '').trim();
+  if (busy || (!q && !pending.length)) return '';
+  if (pending.some(p => p.loading)) { alert('Please wait, the video is still being processed.'); return ''; }
+  const c = current();
+  const att = pending.map(p => p.kind === 'video'
+    ? { kind: 'video', name: p.name, duration: p.duration, frames: p.frames }
+    : { kind: 'image', data: p.data });
+  const thumbs = pending.map(p => ({ src: p.thumb, full: p.kind === 'image' ? p.data : p.thumb, name: p.name, video: p.kind === 'video' }));
+  pending = []; renderPending();
+
+  const w = $('welcome'); if (w) w.remove();
+  chat.querySelectorAll('.followUps').forEach(r => r.remove());
+  const shown = q || (att.length ? '(attachment)' : '');
+  bubble('user', shown, thumbs);
+  c.messages.push({ role: 'user', content: q, thumbs, att });
+  if (c.title === 'New chat') {
+    const t = q || (att[0].kind === 'video' ? '🎬 ' : '📷 ') + (thumbs[0].name || 'Attachment');
+    c.title = t.length > 40 ? t.slice(0, 40) + '…' : t;
+  }
+  chats = [c, ...chats.filter(x => x.id !== c.id)];
+  save(); renderList();
+
+  input.value = ''; autoGrow(); busy = true; updateSend();
+  const out = bubble('bot', att.length ? 'Looking at your upload…' : '…');
+  let text = '';
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: c.messages.filter(m => !m.local).map(m => ({ role: m.role, content: m.content, attachments: m.att || [] })) })
+    });
+    if (res.status === 413) throw new Error('too big');
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += dec.decode(value, { stream: true });
+      out.textContent = text.replace(/\*\*/g, '');
+      chat.scrollTop = chat.scrollHeight;
+      if (onText) onText(text);
+    }
+  } catch (e) {
+    text = e.message === 'too big' ? 'The upload is too large. Try fewer or smaller files.' : 'Network error. Please try again.';
+    out.textContent = text;
+  }
+  const reply = { role: 'assistant', content: text || '(no answer)' };
+  if (PAPER_RE.test(q) && !PATTERN_RE.test(q)) { reply.papers = parsePaperAsk(q); addPaperCard(out, reply.papers); }
+  else if (NOTES_RE.test(q)) { reply.notes = { sem: parsePaperAsk(q).sem }; addNotesCard(out, reply.notes); }
+  else if (SYLLABUS_RE.test(q)) { reply.file = 'syllabus'; addSyllabusCard(out); }
+  addFollowUps(out, reply.content);
+  c.messages.push(reply);
+  save();
+  busy = false; updateSend();
+  if (!onText) input.focus();
+  return text;
+}
+
+// ---------- Attachments: images & videos ----------
+function loadImage(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+// Draw any image/video frame scaled down to maxSide, return JPEG data URL.
+function toJpeg(source, w, h, maxSide, quality) {
+  const s = Math.min(1, maxSide / Math.max(w, h));
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(source, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', quality);
+}
+
+async function addImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    pending.push({
+      kind: 'image', name: file.name,
+      data: toJpeg(img, img.naturalWidth, img.naturalHeight, 1568, 0.85),  // good size for reading text
+      thumb: toJpeg(img, img.naturalWidth, img.naturalHeight, 240, 0.7),
+    });
+  } catch (e) { alert(`Could not open image "${file.name}".`); }
+  finally { URL.revokeObjectURL(url); }
+}
+
+// Videos: Claude reads images, so we take still frames spread across the video.
+async function addVideo(file) {
+  const item = { kind: 'video', name: file.name, loading: true, thumb: '', frames: [] };
+  pending.push(item); renderPending();
+  const url = URL.createObjectURL(file);
+  const v = document.createElement('video');
+  v.muted = true; v.preload = 'auto'; v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(rej, 15000); });
+    const dur = isFinite(v.duration) ? v.duration : 0;
+    item.duration = Math.round(dur);
+    const n = dur < 10 ? 4 : 8;
+    for (let i = 0; i < n; i++) {
+      v.currentTime = dur ? (i + 0.5) * dur / n : 0;
+      await new Promise(res => { v.onseeked = res; setTimeout(res, 3000); });
+      item.frames.push(toJpeg(v, v.videoWidth, v.videoHeight, 1024, 0.8));
+      if (i === 0) item.thumb = toJpeg(v, v.videoWidth, v.videoHeight, 240, 0.7);
+      if (!dur) break;
+    }
+    item.loading = false;
+  } catch (e) {
+    pending = pending.filter(p => p !== item);
+    alert(`Could not read video "${file.name}". Try an MP4 or WebM file.`);
+  } finally { URL.revokeObjectURL(url); }
+  renderPending();
+}
+
+async function addFiles(files) {
+  for (const f of files) {
+    if (pending.length >= MAX_ATT) { alert(`You can attach up to ${MAX_ATT} files at once.`); break; }
+    if (f.type.startsWith('image/')) await addImage(f);
+    else if (f.type.startsWith('video/')) await addVideo(f);
+    else alert(`"${f.name}" is not a photo or video.`);
+    renderPending();
+  }
+}
+
+function renderPending() {
+  pendingEl.innerHTML = '';
+  pending.forEach(p => {
+    const d = document.createElement('div'); d.className = 'pItem' + (p.loading ? ' loading' : '');
+    const img = document.createElement('img');
+    img.src = p.thumb || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="#999"/><text x="36" y="42" font-size="12" text-anchor="middle" fill="#fff">loading</text></svg>');
+    img.title = p.name;
+    d.appendChild(img);
+    if (p.kind === 'video') { const t = document.createElement('span'); t.className = 'vidTag'; t.textContent = p.loading ? '…' : '▶'; d.appendChild(t); }
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.title = 'Remove';
+    x.onclick = () => { pending = pending.filter(q => q !== p); renderPending(); };
+    d.appendChild(x);
+    pendingEl.appendChild(d);
+  });
+  updateSend();
+}
+
+$('attach').onclick = () => fileEl.click();
+fileEl.onchange = () => { addFiles([...fileEl.files]); fileEl.value = ''; };
+input.addEventListener('paste', e => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
+form.addEventListener('dragover', e => { e.preventDefault(); form.classList.add('drag'); });
+form.addEventListener('dragleave', () => form.classList.remove('drag'));
+form.addEventListener('drop', e => { e.preventDefault(); form.classList.remove('drag'); addFiles([...e.dataTransfer.files]); });
+
+// ---------- Composer ----------
+function autoGrow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 200) + 'px'; }
+const ICON = {
+  wave: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>',
+  up:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  mic:  '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>',
+  micOff: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M3 3l18 18"/></svg>',
+};
+
+// One button: send arrow when there is something to send, otherwise voice mode.
+let sendMode = '';
+function updateSend() {
+  const mode = (input.value.trim() || pending.length) ? 'send' : 'voice';
+  if (mode !== sendMode) {
+    sendMode = mode;
+    send.innerHTML = mode === 'send' ? ICON.up : ICON.wave;
+    send.title = mode === 'send' ? 'Send' : 'Voice mode — talk with the bot';
+  }
+  send.disabled = busy;
+}
+send.onclick = () => sendMode === 'send' ? ask(input.value) : vStart();
+input.addEventListener('input', () => { autoGrow(); updateSend(); });
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
+});
+form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+updateSend();
+
+// ---------- Voice language (English / Hindi) ----------
+const micBtn = $('mic');
+let lang = 'en-IN';
+try { lang = localStorage.getItem('bca-lang') || 'en-IN'; } catch (e) {}
+function renderLang() {
+  const label = lang === 'hi-IN' ? 'हिंदी' : 'English';
+  $('langBtn').textContent = label; $('vLangBtn').textContent = label;
+}
+function toggleLang() {
+  lang = lang === 'hi-IN' ? 'en-IN' : 'hi-IN';
+  try { localStorage.setItem('bca-lang', lang); } catch (e) {}
+  renderLang();
+  if (vOn && vState === 'listening' && vRec) { try { vRec.abort(); } catch (e) {} }  // restart listening in new language
+}
+$('langBtn').onclick = toggleLang;
+$('vLangBtn').onclick = toggleLang;
+renderLang();
+
+// Reads text aloud (voice mode). Resolves when reading finishes or is stopped.
+function speak(text) {
+  if (!('speechSynthesis' in window) || !text) return Promise.resolve();
+  speechSynthesis.cancel();
+  const clean = text.replace(/[*#_`>|]/g, '').replace(/₹/g, 'rupees ').replace(/\[EDIT[^\]]*\]/g, '');
+  const sLang = /[ऀ-ॿ]/.test(clean) ? 'hi-IN' : lang;
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v => v.lang.replace('_', '-') === sLang) || voices.find(v => v.lang.startsWith(sLang.slice(0, 2)));
+  const parts = (clean.match(/[^.!?।\n]+[.!?।\n]*/g) || [clean]).map(p => p.trim()).filter(Boolean);
+  if (!parts.length) return Promise.resolve();
+  return new Promise(resolve => {
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = sLang; if (voice) u.voice = voice;
+      if (i === parts.length - 1) { u.onend = resolve; u.onerror = resolve; }
+      speechSynthesis.speak(u);
+    });
+  });
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+// ---------- 🎤 Dictation: speak, the words appear in the box (like Claude) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+micBtn.addEventListener('click', () => {
+  if (!SR) { alert('Voice input needs Google Chrome or Microsoft Edge.'); return; }
+  if (listening) { rec.stop(); return; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  rec = new SR();
+  rec.lang = lang; rec.interimResults = true; rec.continuous = true;
+  const before = input.value ? input.value.replace(/\s*$/, ' ') : '';
+  rec.onstart = () => { listening = true; micBtn.classList.add('listening'); micBtn.title = 'Stop dictation'; };
+  rec.onresult = e => {
+    input.value = before + Array.from(e.results).map(r => r[0].transcript).join('');
+    autoGrow(); updateSend();
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed') alert('Microphone permission was blocked. Allow the mic in the browser address bar and try again.');
+  };
+  rec.onend = () => { listening = false; micBtn.classList.remove('listening'); micBtn.title = 'Dictate (speak to type)'; input.focus(); };
+  rec.start();
+});
+
+// ---------- 〰 Voice mode (hands-free conversation) ----------
+const voiceEl = $('voice'), orb = $('orb'), vStatus = $('vStatus'), vText = $('vText'), vMute = $('vMute');
+let vOn = false, vMuted = false, vRec = null, vState = '';
+
+const T = (en, hi) => lang === 'hi-IN' ? hi : en;
+
+function vSet(state, status, text) {
+  vState = state; orb.className = vMuted && state === 'listening' ? 'muted' : state;
+  vStatus.textContent = status; if (text !== undefined) vText.textContent = text;
+}
+
+function renderMute() {
+  vMute.innerHTML = vMuted ? ICON.micOff : ICON.mic;
+  vMute.classList.toggle('off', vMuted);
+  vMute.title = vMuted ? 'Unmute microphone' : 'Mute microphone';
+}
+
+// The circle grows with your voice (mic loudness) and moves while the bot speaks.
+let audioCtx = null, micStream = null, analyser = null, level = 0, rafId = 0;
+async function startMeter() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 512;
+    audioCtx.createMediaStreamSource(micStream).connect(analyser);
+  } catch (e) { analyser = null; }   // still works, just without the voice-reactive size
+  const buf = new Uint8Array(512);
+  const loop = t => {
+    let target = 0;
+    if (vState === 'listening' && !vMuted && analyser) {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
+      target = Math.min(1, Math.sqrt(sum / buf.length) / 25);
+    } else if (vState === 'speaking') {
+      target = 0.25 + 0.2 * Math.abs(Math.sin(t / 140)) * (0.6 + 0.4 * Math.sin(t / 53));
+    } else if (vState === 'thinking') {
+      target = 0.08 + 0.06 * Math.sin(t / 300);
+    }
+    level += (target - level) * 0.25;
+    orb.style.setProperty('--s', (1 + level * 0.35).toFixed(3));
+    rafId = requestAnimationFrame(loop);
+  };
+  rafId = requestAnimationFrame(loop);
+}
+function stopMeter() {
+  cancelAnimationFrame(rafId);
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  if (audioCtx) audioCtx.close();
+  micStream = audioCtx = analyser = null; level = 0;
+  orb.style.setProperty('--s', 1);
+}
+
+function vListen() {
+  if (!vOn) return;
+  if (vMuted) { vSet('listening', T('Mic is off — tap the mic to talk', 'माइक बंद है — बोलने के लिए माइक दबाएँ'), ''); return; }
+  vRec = new SR();
+  vRec.lang = lang; vRec.interimResults = true;
+  let heard = '';
+  vSet('listening', T('Listening…', 'सुन रहा हूँ… बोलिए'), '');
+  vRec.onresult = e => { heard = Array.from(e.results).map(r => r[0].transcript).join(''); vText.textContent = heard; };
+  vRec.onerror = e => {
+    if (e.error === 'not-allowed') { vSet('', T('Microphone blocked — allow mic access in the address bar', 'माइक की अनुमति नहीं मिली — एड्रेस बार में माइक allow करें'), ''); vOn = false; }
+  };
+  vRec.onend = async () => {
+    vRec = null;
+    if (!vOn || vMuted) return;
+    if (!heard.trim()) { vListen(); return; }
+    vSet('thinking', T('Thinking…', 'सोच रहा हूँ…'), heard);
+    const answer = await ask(heard, t => { if (vOn) vText.textContent = t.replace(/\*\*/g, ''); });
+    if (!vOn) return;
+    vSet('speaking', T('Tap the circle to interrupt', 'रोकने के लिए गोले पर टैप करें'));
+    await speak(answer);
+    if (vOn && vState === 'speaking') vListen();
+  };
+  try { vRec.start(); } catch (e) {}
+}
+
+function vStart() {
+  if (!SR || !('speechSynthesis' in window)) { alert('Voice mode needs Google Chrome or Microsoft Edge.'); return; }
+  if (busy) return;
+  if (listening) rec.stop();
+  vOn = true; vMuted = false; renderMute();
+  voiceEl.classList.add('show');
+  startMeter();
+  vListen();
+}
+function vStop() {
+  vOn = false;
+  if (vRec) { try { vRec.abort(); } catch (e) {} vRec = null; }
+  speechSynthesis.cancel();
+  stopMeter();
+  vState = '';
+  voiceEl.classList.remove('show');
+  input.focus();
+}
+$('vEnd').onclick = vStop;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (vOn) vStop(); $('viewer').classList.remove('show'); }
+});
+orb.onclick = () => { if (vState === 'speaking') { vState = 'interrupted'; speechSynthesis.cancel(); vListen(); } };
+vMute.onclick = () => {
+  vMuted = !vMuted;
+  renderMute();
+  if (vMuted) {
+    if (vRec) { try { vRec.abort(); } catch (e) {} vRec = null; }
+    if (vState === 'listening') vSet('listening', T('Mic is off — tap the mic to talk', 'माइक बंद है — बोलने के लिए माइक दबाएँ'), '');
+  } else if (vState === 'listening') vListen();
+};
+
+// Start: open the latest chat, or a new one.
+chats.length ? openChat(chats[0].id) : newChat();
+</script>
+</body>
+</html>

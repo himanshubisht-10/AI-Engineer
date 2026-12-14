@@ -1,0 +1,1237 @@
+<!-- {"code": "CC102", "subject": "Computer Architecture", "order": 3} -->
+
+<h2 class="first">How to Use These Notes &amp; Paper Analysis</h2>
+<p>These notes cover <b>CC102 Computer Architecture</b> (3L : 0T : 4P, 5 credits) of the SSJU BCA NEP 2025-26 syllabus. The subject starts from logic gates and number systems and goes up to the design of a CPU, pipelining, input-output and memory. Most topics follow M. Morris Mano's books (<i>Digital Logic and Computer Design</i> and <i>Computer System Architecture</i>), so the register names and examples here use Mano's style – the same style examiners use.</p>
+<table>
+<tr><th>Unit</th><th>Syllabus topics</th></tr>
+<tr><td>I</td><td><b>Digital principles:</b> digital signals, digital logic, digital computers, Von Neumann architecture, Boolean laws and theorems, K-map (truth table to K-map, 2, 3, 4 variable), K-map simplification, don't care conditions, SOP and POS. <b>Number systems:</b> decimal, binary, octal, hexadecimal, conversions, binary arithmetic, BCD addition/subtraction, octal and hexadecimal arithmetic, binary codes, decimal codes, error detecting and correcting codes, ASCII, EBCDIC, Excess-3, Gray code.</td></tr>
+<tr><td>II</td><td><b>Combinational circuits:</b> half and full adder, subtractor, decoder, encoder, multiplexer, demultiplexer. <b>Sequential circuits:</b> SR, D, JK, T flip-flops. <b>Registers:</b> 4-bit register with parallel load, shift registers, bidirectional shift register with parallel load. 4-bit synchronous and asynchronous binary counters.</td></tr>
+<tr><td>III</td><td>Basic computer organization and design: instruction codes, computer registers, computer instructions, timing and control, instruction cycle, memory-reference instructions, input-output and interrupt, complete computer description, design of basic computer, design of accumulator logic. <b>CPU:</b> general register organization, stack organization, instruction formats, addressing modes, data transfer and manipulation, program control, RISC, RISC vs CISC.</td></tr>
+<tr><td>IV</td><td><b>Pipeline and vector processing:</b> parallel processing, pipelining, arithmetic pipeline, instruction pipeline, RISC pipeline. <b>Input-output organization:</b> peripheral devices, I/O interface, asynchronous data transfer, modes of transfer, priority interrupt, DMA, IOP. <b>Memory organization:</b> memory hierarchy, main memory, auxiliary memory, associative memory, cache memory, virtual memory, memory management hardware.</td></tr>
+</table>
+
+<h3>Paper pattern</h3>
+<p>70 marks, 3 hours. <b>Section A:</b> 8 short questions, attempt any 5 &times; 5 marks. <b>Section B:</b> 5 long questions, attempt any 3 &times; 15 marks. Diagrams carry heavy weight in this subject – always draw a neat labelled block diagram, truth table or circuit.</p>
+
+<h3>What came in the 2025-26 paper (first paper of the new syllabus)</h3>
+<table>
+<tr><th>Unit</th><th>Questions in 2025-26</th></tr>
+<tr><td>I</td><td>Components of a digital computer; postulates and theorems of Boolean algebra; short notes: PoS and SoP, number system, K-map and its simplification, binary codes.</td></tr>
+<tr><td>II</td><td>Combinational circuit + design a full subtractor; 4-bit synchronous binary counter with JK flip-flops; sequential circuit, latches and flip-flops, SR and JK in detail (circuit, symbol, characteristic table and equation); design 5&times;32 decoder from 3&times;8 and 2&times;4 decoders, 8&times;1 multiplexer with function table, 4-bit register with parallel load; short notes: demultiplexer, shift register.</td></tr>
+<tr><td>III</td><td>Computer registers – eight registers of the basic computer; computer instruction and instruction cycle; stack organization, memory stack, instruction formats, addressing modes; short note: RISC vs CISC.</td></tr>
+<tr><td>IV</td><td>Asynchronous data transfer and strobe control; parallel processing, advantages of pipeline, arithmetic vs instruction pipeline; short note: peripheral devices.</td></tr>
+</table>
+<p>The older "Computer Fundamentals" papers (2024-25) also asked number conversions, Gray code, 1's complement subtraction, BCD/Excess-3/2421 codes and memory hierarchy, so those are included too. Tags: <span class="tag">2025-26</span> = asked in the new paper; <span class="tag">2024-25 old</span> = asked in the old-syllabus paper; <span class="imp">★</span> = very important.</p>
+<div class="key"><b>Strategy:</b> Units II and III gave the most marks in 2025-26. Practise drawing: half/full adder, full subtractor, MUX, decoder, JK flip-flop, counter, basic computer registers, instruction cycle flowchart, pipeline diagram, memory hierarchy. In this booklet, A&prime; means "NOT A" (A-bar), + means OR and AB means A AND B.</div>
+
+<!-- ============================ UNIT I ============================ -->
+<h2>Unit I – Digital Principles and Number Systems</h2>
+
+<h4>Key definitions (simple language)</h4>
+<ul>
+<li><b>Analog signal:</b> changes smoothly and can take any value (e.g. sound wave, temperature).</li>
+<li><b>Digital signal:</b> takes only a few fixed values; in computers only two – 0 (low voltage, about 0 V) and 1 (high voltage, about 5 V or 3.3 V).</li>
+<li><b>Bit:</b> one binary digit (0 or 1). <b>Nibble</b> = 4 bits, <b>byte</b> = 8 bits, <b>word</b> = group of bits handled together by the CPU (16, 32, 64).</li>
+<li><b>Digital logic:</b> the use of logic gates (AND, OR, NOT…) to process binary signals.</li>
+<li><b>Digital computer:</b> a machine that processes data represented in binary form according to a stored program.</li>
+<li><b>Logic gate:</b> an electronic circuit with one or more inputs and one output that performs a basic logical operation.</li>
+</ul>
+
+<div class="qa">
+<h3>Q1. What is a digital computer? Explain the various components of a digital computer with a block diagram. <span class="imp">★</span> <span class="tag">2025-26</span> <span class="tag">2024-25 old</span></h3>
+<p><b>Introduction:</b> A digital computer is an electronic machine that accepts data in binary form (0 and 1), processes it according to a stored program, and gives results. Almost all modern computers are digital computers.</p>
+<figure>
+<svg width="560" height="260" viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<defs><marker id="ca1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<rect x="160" y="20" width="240" height="170" fill="#f6f7f9" stroke="#2f4b8f" stroke-dasharray="5"/>
+<text x="205" y="38" fill="#2f4b8f">Central Processing Unit (CPU)</text>
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="20" y="90" width="110" height="50"/><rect x="430" y="90" width="110" height="50"/>
+<rect x="180" y="50" width="200" height="40"/><rect x="180" y="100" width="95" height="40"/><rect x="285" y="100" width="95" height="40"/>
+<rect x="180" y="150" width="200" height="30"/><rect x="180" y="210" width="200" height="40"/>
+</g>
+<g fill="#12213f">
+<text x="40" y="112">Input Unit</text><text x="32" y="128">keyboard, mouse</text>
+<text x="445" y="112">Output Unit</text><text x="440" y="128">monitor, printer</text>
+<text x="225" y="68">Main Memory (RAM/ROM)</text><text x="230" y="83" font-size="10">stores data &amp; program</text>
+<text x="192" y="118">ALU</text><text x="188" y="132" font-size="10">arith. &amp; logic</text>
+<text x="295" y="118">Control Unit</text><text x="292" y="132" font-size="10">timing, signals</text>
+<text x="220" y="169">Registers (fast storage)</text>
+<text x="200" y="228">Secondary Storage</text><text x="200" y="243" font-size="10">hard disk, SSD, pen drive</text>
+</g>
+<g stroke="#333" fill="none" marker-end="url(#ca1)">
+<line x1="130" y1="115" x2="178" y2="115"/><line x1="382" y1="115" x2="428" y2="115"/>
+<line x1="280" y1="192" x2="280" y2="208"/><line x1="300" y1="208" x2="300" y2="192"/>
+</g>
+</svg>
+<figcaption>Block diagram of a digital computer.</figcaption>
+</figure>
+<p><b>Components:</b></p>
+<ol>
+<li><b>Input unit:</b> takes data and instructions from the user and converts them into binary. Examples: keyboard, mouse, scanner, microphone.</li>
+<li><b>Central Processing Unit (CPU):</b> the "brain" of the computer.
+<ul><li><b>ALU (Arithmetic Logic Unit):</b> does arithmetic (+, −, &times;, &divide;) and logical operations (AND, OR, comparison).</li>
+<li><b>Control Unit (CU):</b> fetches instructions from memory, decodes them and sends control signals to all parts, like a traffic police.</li>
+<li><b>Registers:</b> very small, very fast storage inside the CPU (accumulator, program counter, instruction register).</li></ul></li>
+<li><b>Memory unit:</b> <i>Primary memory</i> (RAM – temporary, volatile; ROM – permanent) holds the program and data in use. <i>Secondary memory</i> (hard disk, SSD) stores data permanently.</li>
+<li><b>Output unit:</b> converts binary results into human-readable form. Examples: monitor, printer, speaker.</li>
+<li><b>System bus:</b> group of wires connecting all units – data bus, address bus and control bus.</li>
+</ol>
+<p><b>Conclusion:</b> All digital computers follow the Input &rarr; Process &rarr; Output cycle with storage, coordinated by the control unit.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Explain the Von Neumann architecture. <span class="imp">★</span></h3>
+<p><b>Introduction:</b> In 1945 John von Neumann proposed the <b>stored-program concept</b>: the program and the data are both stored in the same memory as binary numbers. Almost every computer today follows this design.</p>
+<p><b>Main features:</b></p>
+<ul>
+<li>A single memory holds both instructions and data.</li>
+<li>Instructions are executed one after another (sequentially) unless a jump changes the order.</li>
+<li>CPU = ALU + control unit + registers (PC, IR, MAR, MDR, AC).</li>
+<li>One common bus is used to move instructions and data between memory and CPU.</li>
+<li>Works in a <b>fetch &rarr; decode &rarr; execute</b> cycle.</li>
+</ul>
+<p><b>Von Neumann bottleneck:</b> because instructions and data share the same bus, the CPU often waits for memory. Cache memory and the <b>Harvard architecture</b> (separate memories and buses for instructions and data, used in microcontrollers and inside CPU caches) reduce this problem.</p>
+</div>
+
+<h3>Logic gates</h3>
+<figure>
+<svg width="600" height="150" viewBox="0 0 600 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#2f4b8f" fill="#eef2fb" stroke-width="1.5">
+<path d="M20,20 L40,20 A20,20 0 0 1 40,60 L20,60 Z"/>
+<path d="M120,20 Q135,40 120,60 Q155,60 165,40 Q155,20 120,20 Z"/>
+<polygon points="225,20 225,60 255,40"/><circle cx="259" cy="40" r="4"/>
+<path d="M20,90 L40,90 A20,20 0 0 1 40,130 L20,130 Z"/><circle cx="64" cy="110" r="4"/>
+<path d="M120,90 Q135,110 120,130 Q155,130 165,110 Q155,90 120,90 Z"/><circle cx="169" cy="110" r="4"/>
+<path d="M232,90 Q247,110 232,130 Q267,130 277,110 Q267,90 232,90 Z"/><path d="M225,90 Q240,110 225,130" fill="none"/>
+</g>
+<g fill="#12213f"><text x="20" y="78">AND: Y = AB</text><text x="115" y="78">OR: Y = A + B</text><text x="215" y="78">NOT: Y = A&#8242;</text>
+<text x="10" y="146">NAND: (AB)&#8242;</text><text x="110" y="146">NOR: (A+B)&#8242;</text><text x="215" y="146">XOR: A&#8853;B</text></g>
+</svg>
+</figure>
+<table>
+<tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>NAND</th><th>NOR</th><th>XOR</th><th>XNOR</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+</table>
+<p>NOT: 0 &rarr; 1, 1 &rarr; 0. <b>NAND and NOR are universal gates</b> – any circuit can be built using only NAND (or only NOR) gates.</p>
+
+<div class="qa">
+<h3>Q3. Discuss the various postulates and theorems of Boolean algebra. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> Boolean algebra (George Boole, 1854) is the algebra of two values 0 and 1 with operations AND (&middot;), OR (+) and NOT (&prime;). It is used to design and simplify digital circuits. Claude Shannon (1938) applied it to switching circuits.</p>
+<p><b>Huntington's postulates:</b></p>
+<ol>
+<li><b>Closure:</b> for x, y &isin; {0,1}, x + y and x&middot;y are also in {0,1}.</li>
+<li><b>Identity:</b> x + 0 = x; x &middot; 1 = x.</li>
+<li><b>Commutative:</b> x + y = y + x; x&middot;y = y&middot;x.</li>
+<li><b>Distributive:</b> x(y + z) = xy + xz; x + yz = (x + y)(x + z).</li>
+<li><b>Complement:</b> x + x&prime; = 1; x&middot;x&prime; = 0.</li>
+<li>There are at least two distinct elements (0 &ne; 1).</li>
+</ol>
+<p><b>Basic theorems:</b></p>
+<table>
+<tr><th>Theorem</th><th>(a) OR form</th><th>(b) AND form</th></tr>
+<tr><td>Idempotent</td><td>x + x = x</td><td>x &middot; x = x</td></tr>
+<tr><td>Null (domination)</td><td>x + 1 = 1</td><td>x &middot; 0 = 0</td></tr>
+<tr><td>Involution</td><td colspan="2">(x&prime;)&prime; = x</td></tr>
+<tr><td>Associative</td><td>x + (y + z) = (x + y) + z</td><td>x(yz) = (xy)z</td></tr>
+<tr><td>Absorption</td><td>x + xy = x</td><td>x(x + y) = x</td></tr>
+<tr><td>De Morgan's</td><td>(x + y)&prime; = x&prime;y&prime;</td><td>(xy)&prime; = x&prime; + y&prime;</td></tr>
+<tr><td>Redundancy</td><td>x + x&prime;y = x + y</td><td>x(x&prime; + y) = xy</td></tr>
+<tr><td>Consensus</td><td colspan="2">xy + x&prime;z + yz = xy + x&prime;z</td></tr>
+</table>
+<p><b>Duality principle:</b> every Boolean identity remains true if we interchange + and &middot;, and 0 and 1. That is why each theorem has two forms.</p>
+<p><b>Proof of absorption x + xy = x:</b> x + xy = x&middot;1 + xy = x(1 + y) = x&middot;1 = x.</p>
+<p><b>Proof of De Morgan by truth table:</b></p>
+<table style="width:auto"><tr><th>x</th><th>y</th><th>(x+y)&prime;</th><th>x&prime;y&prime;</th></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td></tr></table>
+<p><b>Example of simplification:</b> F = AB + AB&prime; + A&prime;B = A(B + B&prime;) + A&prime;B = A + A&prime;B = A + B.</p>
+<p><b>Conclusion:</b> These laws let us reduce the number of gates, making circuits cheaper and faster.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. Short note: SOP and POS forms (minterms and maxterms). <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<ul>
+<li><b>Minterm:</b> an AND term containing all variables, each in true or complemented form; it is 1 for exactly one input combination. For 3 variables, m<sub>3</sub> = A&prime;BC (input 011).</li>
+<li><b>Maxterm:</b> an OR term containing all variables; it is 0 for exactly one combination. M<sub>3</sub> = A + B&prime; + C&prime;.</li>
+<li><b>SOP (Sum of Products):</b> OR of AND terms, e.g. F = AB + A&prime;C. Canonical SOP = sum of minterms where F = 1: F = &Sigma;m(…).</li>
+<li><b>POS (Product of Sums):</b> AND of OR terms, e.g. F = (A + B)(A&prime; + C). Canonical POS = product of maxterms where F = 0: F = &Pi;M(…).</li>
+</ul>
+<p><b>Example:</b> F is 1 for inputs 001, 011, 110, 111.</p>
+<table style="width:auto"><tr><th>A B C</th><th>F</th><th>Minterm</th><th>Maxterm</th></tr>
+<tr><td>000</td><td>0</td><td>A&prime;B&prime;C&prime;</td><td>A+B+C</td></tr>
+<tr><td>001</td><td>1</td><td>A&prime;B&prime;C</td><td>A+B+C&prime;</td></tr>
+<tr><td>010</td><td>0</td><td>A&prime;BC&prime;</td><td>A+B&prime;+C</td></tr>
+<tr><td>011</td><td>1</td><td>A&prime;BC</td><td>A+B&prime;+C&prime;</td></tr>
+<tr><td>100</td><td>0</td><td>AB&prime;C&prime;</td><td>A&prime;+B+C</td></tr>
+<tr><td>101</td><td>0</td><td>AB&prime;C</td><td>A&prime;+B+C&prime;</td></tr>
+<tr><td>110</td><td>1</td><td>ABC&prime;</td><td>A&prime;+B&prime;+C</td></tr>
+<tr><td>111</td><td>1</td><td>ABC</td><td>A&prime;+B&prime;+C&prime;</td></tr></table>
+<p>SOP: F = &Sigma;m(1, 3, 6, 7) = A&prime;B&prime;C + A&prime;BC + ABC&prime; + ABC = A&prime;C + AB.</p>
+<p>POS: F = &Pi;M(0, 2, 4, 5) = (A+B+C)(A+B&prime;+C)(A&prime;+B+C)(A&prime;+B+C&prime;).</p>
+<p>SOP is built with AND-OR (or NAND-NAND) gates; POS with OR-AND (or NOR-NOR) gates.</p>
+</div>
+
+<h3>Karnaugh map (K-map)</h3>
+<p>A K-map is a grid of 2<sup>n</sup> cells (one per minterm) arranged in <b>Gray code order</b> (00, 01, 11, 10), so that neighbouring cells differ in only one variable. Grouping 1s removes the changing variable.</p>
+<h4>Rules for grouping</h4>
+<ol>
+<li>Groups must contain 1, 2, 4, 8 or 16 cells (powers of 2), in rectangles.</li>
+<li>Make groups as <b>large</b> as possible and use as <b>few</b> groups as possible.</li>
+<li>Each 1 must be in at least one group; groups may overlap.</li>
+<li>The map wraps around: left edge is adjacent to right edge, top to bottom; the four corners are adjacent.</li>
+<li>Don't-care cells (X) can be treated as 1 if they help make a bigger group; otherwise ignore them.</li>
+<li>For POS, group the 0s to get F&prime;, then apply De Morgan.</li>
+</ol>
+<p>A group of 2 removes 1 variable, 4 removes 2, 8 removes 3.</p>
+
+<div class="qa">
+<h3>Q5. Simplify F(A,B,C,D) = &Sigma;m(0, 1, 2, 5, 8, 9, 10) using a K-map in SOP and POS forms. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> The K-map method gives the minimum expression graphically, without long algebra.</p>
+<table style="width:auto">
+<tr><th>AB \ CD</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+<tr><th>00</th><td>1 (m0)</td><td>1 (m1)</td><td>0 (m3)</td><td>1 (m2)</td></tr>
+<tr><th>01</th><td>0 (m4)</td><td>1 (m5)</td><td>0 (m7)</td><td>0 (m6)</td></tr>
+<tr><th>11</th><td>0 (m12)</td><td>0 (m13)</td><td>0 (m15)</td><td>0 (m14)</td></tr>
+<tr><th>10</th><td>1 (m8)</td><td>1 (m9)</td><td>0 (m11)</td><td>1 (m10)</td></tr>
+</table>
+<p><b>Groups (SOP):</b></p>
+<ul>
+<li>Four corners m0, m2, m8, m10 &rArr; B = 0, D = 0 &rArr; <b>B&prime;D&prime;</b></li>
+<li>m0, m1, m8, m9 (rows 00 and 10, columns 00 and 01) &rArr; B = 0, C = 0 &rArr; <b>B&prime;C&prime;</b></li>
+<li>m1, m5 &rArr; A = 0, C = 0, D = 1 &rArr; <b>A&prime;C&prime;D</b></li>
+</ul>
+<p class="formula">F = B&prime;D&prime; + B&prime;C&prime; + A&prime;C&prime;D</p>
+<p><b>POS:</b> Group the 0s: AB (m12–m15), CD (m3, m7, m11, m15), BD&prime; (m4, m6, m12, m14) &rArr; F&prime; = AB + CD + BD&prime;. Using De Morgan:</p>
+<p class="formula">F = (A&prime; + B&prime;)(C&prime; + D&prime;)(B&prime; + D)</p>
+<p><b>Conclusion:</b> The original 7 minterms (7 four-input AND gates) reduce to 3 small terms.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. Simplify (a) F(A,B,C) = &Sigma;m(0, 2, 4, 5, 6) and (b) F(A,B,C,D) = &Sigma;m(1, 3, 7, 11, 15) with don't cares d(0, 2, 5). <span class="imp">★</span></h3>
+<p><b>(a) 3-variable K-map:</b></p>
+<table style="width:auto"><tr><th>A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+<tr><th>0</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th>1</th><td>1</td><td>1</td><td>0</td><td>1</td></tr></table>
+<p>Group of 4: m0, m2, m4, m6 (columns 00 and 10 wrap around) &rArr; C&prime;. Group of 2: m4, m5 &rArr; AB&prime;. <b>F = C&prime; + AB&prime;</b>.</p>
+<p><b>(b) With don't cares:</b></p>
+<table style="width:auto"><tr><th>AB \ CD</th><th>00</th><th>01</th><th>11</th><th>10</th></tr>
+<tr><th>00</th><td>X</td><td>1</td><td>1</td><td>X</td></tr>
+<tr><th>01</th><td>0</td><td>X</td><td>1</td><td>0</td></tr>
+<tr><th>11</th><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><th>10</th><td>0</td><td>0</td><td>1</td><td>0</td></tr></table>
+<p>Column CD = 11 (m3, m7, m15, m11) &rArr; CD. Row AB = 00 using X at m0, m2 &rArr; A&prime;B&prime; covers m1. <b>F = CD + A&prime;B&prime;</b>. (X at m5 is not needed.)</p>
+<p><b>Don't care conditions:</b> input combinations that never occur (e.g. BCD codes 1010–1111) or whose output does not matter; marked X, they help to make bigger groups.</p>
+</div>
+
+<h3>Number systems</h3>
+<table>
+<tr><th>System</th><th>Base (radix)</th><th>Digits</th><th>Example</th></tr>
+<tr><td>Decimal</td><td>10</td><td>0–9</td><td>(245)<sub>10</sub></td></tr>
+<tr><td>Binary</td><td>2</td><td>0, 1</td><td>(1011)<sub>2</sub> = 11</td></tr>
+<tr><td>Octal</td><td>8</td><td>0–7</td><td>(17)<sub>8</sub> = 15</td></tr>
+<tr><td>Hexadecimal</td><td>16</td><td>0–9, A(10)–F(15)</td><td>(1F)<sub>16</sub> = 31</td></tr>
+</table>
+<p><b>Conversion rules:</b></p>
+<ul>
+<li><b>Any base &rarr; decimal:</b> multiply each digit by base<sup>position</sup> and add. (1011.1)<sub>2</sub> = 8 + 0 + 2 + 1 + 0.5 = 11.5.</li>
+<li><b>Decimal &rarr; any base:</b> integer part – divide repeatedly by the base, read remainders bottom to top; fraction part – multiply repeatedly by the base, read integer parts top to bottom.</li>
+<li><b>Binary &harr; octal:</b> group 3 bits from the binary point. <b>Binary &harr; hex:</b> group 4 bits.</li>
+<li><b>Octal &harr; hex:</b> go through binary.</li>
+</ul>
+
+<div class="qa">
+<h3>Q7. Short note on number systems with conversions: (a) (642.625)<sub>10</sub> to binary, (b) (70AB.D3)<sub>16</sub> to octal, (c) (10101110011)<sub>Gray</sub> to binary. <span class="imp">★</span> <span class="tag">2025-26</span> <span class="tag">2024-25 old</span></h3>
+<p><b>Introduction:</b> A number system is a way of writing numbers using a fixed set of symbols (digits) and a base. Computers use binary internally; octal and hexadecimal are short forms of binary.</p>
+<p><b>(a) 642 &rarr; binary</b> (divide by 2): 642 &rarr; 321 r0 &rarr; 160 r1 &rarr; 80 r0 &rarr; 40 r0 &rarr; 20 r0 &rarr; 10 r0 &rarr; 5 r0 &rarr; 2 r1 &rarr; 1 r0 &rarr; 0 r1. Reading upward: 1010000010.</p>
+<p><b>.625 &rarr; binary</b> (multiply by 2): 0.625&times;2 = 1.25 &rarr; 1; 0.25&times;2 = 0.5 &rarr; 0; 0.5&times;2 = 1.0 &rarr; 1. So .101.</p>
+<p class="formula">(642.625)<sub>10</sub> = (1010000010.101)<sub>2</sub></p>
+<p>Check: 512 + 128 + 2 = 642; 0.5 + 0.125 = 0.625 ✔.</p>
+<p><b>(b) 70AB.D3 hex &rarr; binary:</b> 7 = 0111, 0 = 0000, A = 1010, B = 1011, D = 1101, 3 = 0011 &rArr; 0111 0000 1010 1011 . 1101 0011.</p>
+<p>Group in 3s from the point: integer 000 111 000 010 101 011 &rArr; 0 7 0 2 5 3; fraction 110 100 110 &rArr; 6 4 6.</p>
+<p class="formula">(70AB.D3)<sub>16</sub> = (70253.646)<sub>8</sub></p>
+<p><b>(c) Gray &rarr; binary:</b> first binary bit = first Gray bit; each next binary bit = previous binary bit XOR current Gray bit.</p>
+<table style="width:auto"><tr><th>Gray</th><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th>Binary</th><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td></tr></table>
+<p class="formula">(10101110011)<sub>Gray</sub> = (11001011101)<sub>2</sub></p>
+<p><b>Binary &rarr; Gray:</b> first bit same; each next Gray bit = XOR of adjacent binary bits. (1011)<sub>2</sub> &rarr; 1, 1&oplus;0 = 1, 0&oplus;1 = 1, 1&oplus;1 = 0 &rArr; (1110)<sub>Gray</sub>.</p>
+</div>
+
+<div class="qa">
+<h3>Q8. Explain binary arithmetic and complements. Subtract 11100 from 01101 using 1's complement, and 0110 − 1001 using 2's complement. <span class="imp">★</span> <span class="tag">2024-25 old</span></h3>
+<p><b>Binary addition rules:</b> 0+0 = 0, 0+1 = 1, 1+1 = 10 (0 carry 1), 1+1+1 = 11. <b>Subtraction:</b> 0−0 = 0, 1−0 = 1, 1−1 = 0, 0−1 = 1 borrow 1.</p>
+<p><b>1's complement:</b> invert all bits. <b>2's complement:</b> 1's complement + 1.</p>
+<p><b>(a) 01101 − 11100 (13 − 28) by 1's complement:</b> 1's complement of 11100 = 00011. Add: 01101 + 00011 = 10000. No end-around carry is produced (the sum fits in 5 bits), so the answer is negative and in 1's complement form: take the 1's complement of 10000 = 01111 = 15. <b>Answer = −01111 = −15</b> ✔.</p>
+<p><i>Rule:</i> if an end carry occurs, add it back to the result (end-around carry) and the answer is positive.</p>
+<p><b>(b) 0110 − 1001 (6 − 9) by 2's complement:</b> 2's complement of 1001 = 0110 + 1 = 0111. 0110 + 0111 = 1101, no carry &rArr; negative; 2's complement of 1101 = 0011 = 3. <b>Answer = −3</b> ✔.</p>
+<p><i>Rule:</i> in 2's complement, if a carry occurs it is discarded and the result is positive.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Explain BCD addition and subtraction with examples.</h3>
+<p><b>BCD (Binary Coded Decimal, 8421 code):</b> each decimal digit is written as its own 4-bit binary number. (59)<sub>10</sub> = 0101 1001 in BCD. Codes 1010 to 1111 are invalid.</p>
+<p><b>BCD addition rule:</b> add like binary. If a 4-bit sum is greater than 9 (1001) or produces a carry, add <b>6 (0110)</b> to correct it.</p>
+<pre>
+  8  -&gt;   1000            25 -&gt;  0010 0101
++ 5  -&gt; + 0101          + 38 -&gt;  0011 1000
+       ------                   ----------
+         1101 (invalid &gt; 9)       0101 1101   (lower digit invalid)
+       + 0110                   +      0110
+       ------                   ----------
+       1 0011 = 13 (BCD)          0110 0011 = 63 (BCD)
+</pre>
+<p><b>BCD subtraction</b> is done by adding the 9's (or 10's) complement of the subtrahend, with the same +6 correction. Example: 9's complement of 3 is 6, so 7 − 3 = 7 + 6 = 13 &rarr; end carry 1 is added back: 3 + 1 = 4 ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q10. Perform octal and hexadecimal arithmetic: (47)<sub>8</sub> + (36)<sub>8</sub> and (3A)<sub>16</sub> + (2F)<sub>16</sub>.</h3>
+<p><b>Octal:</b> 7 + 6 = 13 = 8 + 5 &rArr; write 5, carry 1. 4 + 3 + 1 = 8 = 10<sub>8</sub> &rArr; write 0, carry 1. <b>Result = (105)<sub>8</sub></b>. Check: 39 + 30 = 69 = 64 + 5 = (105)<sub>8</sub> ✔.</p>
+<p><b>Hex:</b> A + F = 10 + 15 = 25 = 16 + 9 &rArr; write 9, carry 1. 3 + 2 + 1 = 6. <b>Result = (69)<sub>16</sub></b>. Check: 58 + 47 = 105 = 6&times;16 + 9 ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q11. Short note on binary codes: BCD, Excess-3, Gray, 2421, ASCII, EBCDIC. <span class="imp">★</span> <span class="tag">2025-26</span> <span class="tag">2024-25 old</span></h3>
+<p><b>Introduction:</b> A binary code is a group of bits used to represent numbers, letters or symbols.</p>
+<table>
+<tr><th>Decimal</th><th>BCD (8421)</th><th>Excess-3</th><th>2421</th><th>Gray</th></tr>
+<tr><td>0</td><td>0000</td><td>0011</td><td>0000</td><td>0000</td></tr>
+<tr><td>1</td><td>0001</td><td>0100</td><td>0001</td><td>0001</td></tr>
+<tr><td>2</td><td>0010</td><td>0101</td><td>0010</td><td>0011</td></tr>
+<tr><td>3</td><td>0011</td><td>0110</td><td>0011</td><td>0010</td></tr>
+<tr><td>4</td><td>0100</td><td>0111</td><td>0100</td><td>0110</td></tr>
+<tr><td>5</td><td>0101</td><td>1000</td><td>1011</td><td>0111</td></tr>
+<tr><td>6</td><td>0110</td><td>1001</td><td>1100</td><td>0101</td></tr>
+<tr><td>7</td><td>0111</td><td>1010</td><td>1101</td><td>0100</td></tr>
+<tr><td>8</td><td>1000</td><td>1011</td><td>1110</td><td>1100</td></tr>
+<tr><td>9</td><td>1001</td><td>1100</td><td>1111</td><td>1101</td></tr>
+</table>
+<ul>
+<li><b>BCD (8421):</b> weighted code; each decimal digit in 4 bits. Easy to convert to decimal for displays and calculators.</li>
+<li><b>Excess-3:</b> BCD + 3 (0011). Non-weighted, <b>self-complementing</b> (the 9's complement is obtained by inverting bits: 2 = 0101 &harr; 7 = 1010).</li>
+<li><b>2421:</b> weighted code (weights 2, 4, 2, 1); also self-complementing.</li>
+<li><b>Gray code:</b> non-weighted; only <b>one bit changes</b> between consecutive numbers. Used in shaft encoders and K-maps to avoid errors during changes.</li>
+<li><b>ASCII:</b> 7-bit alphanumeric code (128 characters): 'A' = 65 = 1000001, 'a' = 97, '0' = 48.</li>
+<li><b>EBCDIC</b> (Extended Binary Coded Decimal Interchange Code): 8-bit code (256 characters) used by IBM mainframes; 'A' = C1 hex.</li>
+<li><b>Unicode:</b> 16/32-bit universal code for all languages (Hindi, Chinese…).</li>
+</ul>
+<p><b>Weighted vs non-weighted:</b> in a weighted code each bit position has a fixed value (8421, 2421, 84-2-1); in a non-weighted code it does not (Excess-3, Gray).</p>
+</div>
+
+<div class="qa">
+<h3>Q12. Explain error detecting and correcting codes (parity and Hamming code).</h3>
+<p>When data is sent or stored, noise may flip a bit. Extra bits are added to detect or correct such errors.</p>
+<p><b>Parity bit (error detection):</b> one extra bit makes the total number of 1s even (<b>even parity</b>) or odd (<b>odd parity</b>). Data 1011001 has four 1s &rArr; even parity bit = 0, odd parity bit = 1. The receiver counts 1s; a mismatch shows a single-bit error. It cannot detect two-bit errors or tell which bit is wrong.</p>
+<p><b>Hamming code (error correction):</b> parity bits are placed at positions 1, 2, 4, 8… Each checks a set of positions. For 4 data bits, (7,4) Hamming code: P1 checks 1,3,5,7; P2 checks 2,3,6,7; P4 checks 4,5,6,7.</p>
+<p>Example: data 1011 (D3 D5 D6 D7 = 1, 0, 1, 1), even parity: P1 = D3&oplus;D5&oplus;D7 = 1&oplus;0&oplus;1 = 0; P2 = D3&oplus;D6&oplus;D7 = 1&oplus;1&oplus;1 = 1; P4 = D5&oplus;D6&oplus;D7 = 0&oplus;1&oplus;1 = 0. Code word (positions 1–7) = <b>0110011</b>. At the receiver, re-checking the parities gives a binary number (syndrome) equal to the position of the wrong bit, which is then flipped.</p>
+</div>
+
+<!-- ============================ UNIT II ============================ -->
+<h2>Unit II – Combinational and Sequential Circuits</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Combinational circuit:</b> output depends <b>only on the present inputs</b>; no memory. Examples: adder, subtractor, decoder, multiplexer.</li>
+<li><b>Sequential circuit:</b> output depends on present inputs <b>and past outputs (state)</b>; has memory elements (flip-flops) and usually a clock. Examples: registers, counters.</li>
+<li><b>Clock:</b> a regular square-wave signal that tells sequential circuits when to change.</li>
+<li><b>Latch:</b> a 1-bit memory element that changes whenever its enable is active (level-triggered).</li>
+<li><b>Flip-flop:</b> a 1-bit memory element that changes only at a clock edge (edge-triggered).</li>
+</ul>
+<table>
+<tr><th>Combinational</th><th>Sequential</th></tr>
+<tr><td>No memory</td><td>Has memory</td></tr>
+<tr><td>Output = f(present input)</td><td>Output = f(present input, present state)</td></tr>
+<tr><td>No clock needed</td><td>Usually clocked</td></tr>
+<tr><td>No feedback</td><td>Feedback path present</td></tr>
+<tr><td>Adder, MUX, decoder</td><td>Flip-flop, register, counter</td></tr>
+</table>
+
+<div class="qa">
+<h3>Q1. Explain half adder and full adder with truth table and circuit. <span class="imp">★</span></h3>
+<p><b>Half adder:</b> adds two bits A and B; outputs Sum (S) and Carry (C).</p>
+<table style="width:auto"><tr><th>A</th><th>B</th><th>S</th><th>C</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr></table>
+<p class="formula">S = A&prime;B + AB&prime; = A &oplus; B ; C = AB</p>
+<figure>
+<svg width="300" height="130" viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#2f4b8f" fill="#eef2fb" stroke-width="1.5">
+<path d="M130,15 Q145,35 130,55 Q165,55 175,35 Q165,15 130,15 Z"/><path d="M123,15 Q138,35 123,55" fill="none"/>
+<path d="M125,75 L145,75 A20,20 0 0 1 145,115 L125,115 Z"/>
+</g>
+<g stroke="#333"><line x1="20" y1="28" x2="132" y2="28"/><line x1="20" y1="45" x2="132" y2="45"/>
+<line x1="60" y1="28" x2="60" y2="85"/><line x1="60" y1="85" x2="125" y2="85"/><line x1="85" y1="45" x2="85" y2="105"/><line x1="85" y1="105" x2="125" y2="105"/>
+<line x1="175" y1="35" x2="240" y2="35"/><line x1="165" y1="95" x2="240" y2="95"/></g>
+<g fill="#12213f"><text x="5" y="32">A</text><text x="5" y="49">B</text><text x="245" y="39">S = A&#8853;B</text><text x="245" y="99">C = AB</text><circle cx="60" cy="28" r="2.5"/><circle cx="85" cy="45" r="2.5"/></g>
+</svg>
+<figcaption>Half adder: one XOR gate and one AND gate.</figcaption>
+</figure>
+<p><b>Full adder:</b> adds three bits A, B and carry-in C<sub>in</sub>; outputs S and C<sub>out</sub>.</p>
+<table style="width:auto"><tr><th>A</th><th>B</th><th>C<sub>in</sub></th><th>S</th><th>C<sub>out</sub></th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></table>
+<p class="formula">S = A &oplus; B &oplus; C<sub>in</sub> ; C<sub>out</sub> = AB + BC<sub>in</sub> + AC<sub>in</sub> = AB + C<sub>in</sub>(A &oplus; B)</p>
+<p>A full adder can be built from <b>two half adders and one OR gate</b>: HA1 adds A, B; HA2 adds its sum to C<sub>in</sub>; the two carries are ORed. n full adders in a chain form an n-bit <b>ripple-carry adder</b>.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. What do you mean by a combinational circuit? Design a full subtractor. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Combinational circuit:</b> a logic circuit whose outputs at any time depend only on the inputs at that time. It is made of logic gates with no memory and no feedback. General design steps: (1) state the problem, (2) decide inputs and outputs, (3) make the truth table, (4) simplify with K-maps, (5) draw the circuit.</p>
+<figure>
+<svg width="320" height="80" viewBox="0 0 320 80" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<defs><marker id="ca2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<rect x="110" y="10" width="110" height="60" fill="#eef2fb" stroke="#2f4b8f"/><text x="122" y="38">Combinational</text><text x="140" y="54">circuit</text>
+<g stroke="#333" marker-end="url(#ca2)"><line x1="40" y1="25" x2="108" y2="25"/><line x1="40" y1="55" x2="108" y2="55"/><line x1="220" y1="25" x2="288" y2="25"/><line x1="220" y1="55" x2="288" y2="55"/></g>
+<text x="10" y="45">n inputs</text><text x="250" y="45">m outputs</text>
+</svg>
+</figure>
+<p><b>Full subtractor:</b> subtracts three bits: minuend A, subtrahend B and borrow-in B<sub>in</sub> (from the previous stage). Outputs: Difference D and Borrow-out B<sub>out</sub>. (Computes A − B − B<sub>in</sub>.)</p>
+<table style="width:auto"><tr><th>A</th><th>B</th><th>B<sub>in</sub></th><th>D</th><th>B<sub>out</sub></th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></table>
+<p><b>K-map for D</b> (minterms 1, 2, 4, 7) – checkerboard, no grouping possible:</p>
+<p class="formula">D = A&prime;B&prime;B<sub>in</sub> + A&prime;BB<sub>in</sub>&prime; + AB&prime;B<sub>in</sub>&prime; + ABB<sub>in</sub> = A &oplus; B &oplus; B<sub>in</sub></p>
+<p><b>K-map for B<sub>out</sub></b> (minterms 1, 2, 3, 7):</p>
+<table style="width:auto"><tr><th>A \ B B<sub>in</sub></th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><th>1</th><td>0</td><td>0</td><td>1</td><td>0</td></tr></table>
+<p>Groups: m1, m3 &rArr; A&prime;B<sub>in</sub>; m2, m3 &rArr; A&prime;B; m3, m7 &rArr; BB<sub>in</sub>.</p>
+<p class="formula">B<sub>out</sub> = A&prime;B + A&prime;B<sub>in</sub> + BB<sub>in</sub> &nbsp; (= A&prime;B + (A &oplus; B)&prime;B<sub>in</sub>)</p>
+<figure>
+<svg width="540" height="220" viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="60" y="15" width="60" height="36"/><rect x="200" y="15" width="60" height="36"/>
+<rect x="60" y="85" width="50" height="24"/>
+<rect x="200" y="70" width="60" height="36"/><rect x="200" y="120" width="60" height="36"/><rect x="200" y="170" width="60" height="36"/>
+<rect x="350" y="115" width="60" height="46"/>
+</g>
+<g fill="#12213f">
+<text x="76" y="37">XOR</text><text x="216" y="37">XOR</text><text x="70" y="101">NOT</text>
+<text x="216" y="92">AND</text><text x="216" y="142">AND</text><text x="216" y="192">AND</text><text x="370" y="142">OR</text>
+<text x="30" y="27">A</text><text x="30" y="47">B</text><text x="30" y="101">A</text>
+<text x="160" y="47">Bin</text><text x="182" y="114" font-size="10"></text>
+<text x="176" y="152">Bin</text><text x="182" y="187">B</text><text x="176" y="202">Bin</text><text x="182" y="102">B</text>
+<text x="128" y="28" font-size="10">A&#8853;B</text><text x="270" y="28">D = A&#8853;B&#8853;Bin</text>
+<text x="268" y="83" font-size="10">A&#8242;B</text><text x="268" y="133" font-size="10">A&#8242;Bin</text><text x="268" y="183" font-size="10">B&#183;Bin</text>
+<text x="420" y="142">Bout</text>
+</g>
+<g stroke="#333" fill="none">
+<line x1="42" y1="24" x2="60" y2="24"/><line x1="42" y1="44" x2="60" y2="44"/>
+<line x1="120" y1="33" x2="200" y2="25"/><line x1="185" y1="44" x2="200" y2="44"/>
+<line x1="260" y1="33" x2="268" y2="33"/>
+<line x1="42" y1="97" x2="60" y2="97"/>
+<polyline points="110,97 150,97 150,80 200,80"/><polyline points="150,97 150,130 200,130"/>
+<line x1="195" y1="98" x2="200" y2="98"/><line x1="200" y1="148" x2="200" y2="148"/><line x1="190" y1="148" x2="200" y2="148"/><line x1="195" y1="182" x2="200" y2="182"/><line x1="190" y1="198" x2="200" y2="198"/>
+<polyline points="260,88 320,88 320,125 350,125"/><line x1="260" y1="138" x2="350" y2="138"/><polyline points="260,188 320,188 320,151 350,151"/>
+<line x1="410" y1="138" x2="416" y2="138"/>
+</g>
+</svg>
+<figcaption>Full subtractor: two XOR gates give D; a NOT gate, three AND gates and one OR gate give B<sub>out</sub>. Labels at gate inputs show which signal is connected (in the exam draw them with standard gate symbols).</figcaption>
+</figure>
+<p><b>Half subtractor</b> (two inputs): D = A &oplus; B, B<sub>out</sub> = A&prime;B. A full subtractor = two half subtractors + one OR gate.</p>
+<p><b>Conclusion:</b> The full subtractor is the basic block of multi-bit binary subtraction.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. Explain decoder and encoder. Design a 5&times;32 decoder using 3&times;8 and 2&times;4 decoders. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Decoder:</b> a combinational circuit that converts n input lines into at most 2<sup>n</sup> output lines; for each input combination exactly <b>one output becomes 1</b>. It usually has an <b>enable (E)</b> input – when E = 0 all outputs are 0. Use: selecting a memory chip or address, decoding instructions (opcode).</p>
+<p><b>2&times;4 decoder:</b> D<sub>0</sub> = A&prime;B&prime;, D<sub>1</sub> = A&prime;B, D<sub>2</sub> = AB&prime;, D<sub>3</sub> = AB (each ANDed with E).</p>
+<table style="width:auto"><tr><th>E</th><th>A</th><th>B</th><th>D0</th><th>D1</th><th>D2</th><th>D3</th></tr>
+<tr><td>0</td><td>X</td><td>X</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table>
+<p><b>5&times;32 decoder design:</b> 5 inputs A<sub>4</sub>A<sub>3</sub>A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> need 32 outputs. Use <b>four 3&times;8 decoders</b> (4 &times; 8 = 32 outputs) and <b>one 2&times;4 decoder</b> to choose which 3&times;8 decoder is active.</p>
+<ul>
+<li>The two most significant inputs A<sub>4</sub>A<sub>3</sub> go to the 2&times;4 decoder. Its four outputs drive the <b>enable</b> inputs of the four 3&times;8 decoders.</li>
+<li>The three lower inputs A<sub>2</sub>A<sub>1</sub>A<sub>0</sub> go in parallel to all four 3&times;8 decoders.</li>
+<li>A<sub>4</sub>A<sub>3</sub> = 00 enables decoder 0 (outputs D0–D7), 01 &rarr; decoder 1 (D8–D15), 10 &rarr; decoder 2 (D16–D23), 11 &rarr; decoder 3 (D24–D31).</li>
+</ul>
+<figure>
+<svg width="460" height="300" viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="40" y="110" width="80" height="80"/>
+<rect x="250" y="10" width="90" height="55"/><rect x="250" y="80" width="90" height="55"/><rect x="250" y="150" width="90" height="55"/><rect x="250" y="220" width="90" height="55"/>
+</g>
+<g fill="#12213f">
+<text x="58" y="145">2 &#215; 4</text><text x="50" y="160">decoder</text>
+<text x="262" y="36">3&#215;8 dec. 0</text><text x="262" y="106">3&#215;8 dec. 1</text><text x="262" y="176">3&#215;8 dec. 2</text><text x="262" y="246">3&#215;8 dec. 3</text>
+<text x="350" y="41">D0 – D7</text><text x="350" y="111">D8 – D15</text><text x="350" y="181">D16 – D23</text><text x="350" y="251">D24 – D31</text>
+<text x="2" y="134">A4</text><text x="2" y="168">A3</text>
+<text x="124" y="116">0</text><text x="124" y="136">1</text><text x="124" y="156">2</text><text x="124" y="176">3</text>
+<text x="196" y="24">A2A1A0</text><text x="196" y="94">A2A1A0</text><text x="200" y="164">A2A1A0</text><text x="200" y="234">A2A1A0</text>
+<text x="240" y="52">E</text><text x="240" y="122">E</text><text x="240" y="192">E</text><text x="240" y="262">E</text>
+<text x="20" y="292">A4A3 select one 3&#215;8 decoder; A2A1A0 go to all four in parallel.</text>
+</g>
+<g stroke="#333" fill="none">
+<line x1="18" y1="130" x2="40" y2="130"/><line x1="18" y1="164" x2="40" y2="164"/>
+<polyline points="120,118 170,118 170,55 250,55"/>
+<polyline points="120,138 190,138 190,125 250,125"/>
+<polyline points="120,158 190,158 190,195 250,195"/>
+<polyline points="120,178 170,178 170,265 250,265"/>
+<line x1="236" y1="28" x2="250" y2="28"/><line x1="236" y1="98" x2="250" y2="98"/><line x1="240" y1="168" x2="250" y2="168"/><line x1="240" y1="238" x2="250" y2="238"/>
+<line x1="340" y1="37" x2="348" y2="37"/><line x1="340" y1="107" x2="348" y2="107"/><line x1="340" y1="177" x2="348" y2="177"/><line x1="340" y1="247" x2="348" y2="247"/>
+</g>
+</svg>
+<figcaption>5&times;32 decoder built from one 2&times;4 decoder and four 3&times;8 decoders. Output k of the 2&times;4 decoder drives the enable (E) of 3&times;8 decoder k.</figcaption>
+</figure>
+<p><b>Encoder:</b> the reverse of a decoder – it has 2<sup>n</sup> inputs and n outputs, and produces the binary code of the input line that is 1. Example: 8&times;3 (octal-to-binary) encoder: input D5 = 1 &rArr; output 101. Equations: A<sub>0</sub> = D1 + D3 + D5 + D7, A<sub>1</sub> = D2 + D3 + D6 + D7, A<sub>2</sub> = D4 + D5 + D6 + D7. A <b>priority encoder</b> gives the code of the highest-priority input when several inputs are 1 (used in keyboards and interrupts).</p>
+</div>
+
+<div class="qa">
+<h3>Q4. What is a multiplexer? Design an 8&times;1 multiplexer with its function table. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Multiplexer (MUX, data selector):</b> a combinational circuit that selects <b>one of many input lines</b> and sends it to a <b>single output</b>. A 2<sup>n</sup>&times;1 MUX has 2<sup>n</sup> data inputs, n select lines and one output. It is like a rotary switch.</p>
+<p><b>8&times;1 MUX:</b> 8 inputs I<sub>0</sub>–I<sub>7</sub>, 3 select lines S<sub>2</sub>S<sub>1</sub>S<sub>0</sub>, output Y.</p>
+<table style="width:auto"><tr><th>S2</th><th>S1</th><th>S0</th><th>Y</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>I0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>I1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>I2</td></tr><tr><td>0</td><td>1</td><td>1</td><td>I3</td></tr><tr><td>1</td><td>0</td><td>0</td><td>I4</td></tr><tr><td>1</td><td>0</td><td>1</td><td>I5</td></tr><tr><td>1</td><td>1</td><td>0</td><td>I6</td></tr><tr><td>1</td><td>1</td><td>1</td><td>I7</td></tr></table>
+<p class="formula">Y = S2&prime;S1&prime;S0&prime;I0 + S2&prime;S1&prime;S0 I1 + S2&prime;S1S0&prime;I2 + S2&prime;S1S0 I3 + S2S1&prime;S0&prime;I4 + S2S1&prime;S0 I5 + S2S1S0&prime;I6 + S2S1S0 I7</p>
+<figure>
+<svg width="380" height="230" viewBox="0 0 380 230" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<polygon points="140,15 230,45 230,185 140,215" fill="#eef2fb" stroke="#2f4b8f"/>
+<g fill="#12213f"><text x="160" y="110">8 &#215; 1</text><text x="160" y="125">MUX</text>
+<text x="95" y="39">I0</text><text x="95" y="61">I1</text><text x="95" y="83">I2</text><text x="95" y="105">I3</text><text x="95" y="127">I4</text><text x="95" y="149">I5</text><text x="95" y="171">I6</text><text x="95" y="193">I7</text>
+<text x="290" y="119">Y</text><text x="148" y="228">S2</text><text x="178" y="228">S1</text><text x="208" y="228">S0</text></g>
+<g stroke="#333"><line x1="110" y1="35" x2="140" y2="35"/><line x1="110" y1="57" x2="140" y2="57"/><line x1="110" y1="79" x2="140" y2="79"/><line x1="110" y1="101" x2="140" y2="101"/><line x1="110" y1="123" x2="140" y2="123"/><line x1="110" y1="145" x2="140" y2="145"/><line x1="110" y1="167" x2="140" y2="167"/><line x1="110" y1="189" x2="140" y2="189"/>
+<line x1="230" y1="115" x2="285" y2="115"/><line x1="155" y1="210" x2="155" y2="218"/><line x1="185" y1="200" x2="185" y2="218"/><line x1="215" y1="192" x2="215" y2="218"/></g>
+</svg>
+<figcaption>8&times;1 MUX block diagram. Internally: 8 four-input AND gates (each gets one data input and one select combination from 3 NOT gates) feeding one 8-input OR gate.</figcaption>
+</figure>
+<p><b>Uses:</b> data routing, parallel-to-serial conversion, implementing any Boolean function (a function of 3 variables can be built with one 8&times;1 MUX by connecting I<sub>i</sub> to 0 or 1 according to the truth table), and selecting sources onto a common bus in a computer.</p>
+</div>
+
+<div class="qa">
+<h3>Q5. Short note: Demultiplexer. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p>A <b>demultiplexer (DEMUX)</b> is the opposite of a multiplexer: it takes <b>one input</b> and sends it to <b>one of 2<sup>n</sup> outputs</b>, chosen by n select lines. It is a "data distributor".</p>
+<p><b>1&times;4 DEMUX:</b> input D, selects S1 S0, outputs Y0–Y3: Y0 = S1&prime;S0&prime;D, Y1 = S1&prime;S0D, Y2 = S1S0&prime;D, Y3 = S1S0D.</p>
+<table style="width:auto"><tr><th>S1</th><th>S0</th><th>Y0</th><th>Y1</th><th>Y2</th><th>Y3</th></tr><tr><td>0</td><td>0</td><td>D</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>D</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>D</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>D</td></tr></table>
+<p>A decoder with an enable input works as a demultiplexer (the enable acts as data input). <b>Uses:</b> serial-to-parallel conversion, sending data to one of many devices, communication systems (with MUX at the sender and DEMUX at the receiver, many signals share one line).</p>
+</div>
+
+<h3>Latches and flip-flops</h3>
+
+<div class="qa">
+<h3>Q6. What is a sequential circuit? What are latches and flip-flops? Discuss SR and JK flip-flops in detail with circuit diagram, graphic symbol, characteristic table and characteristic equation. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction – sequential circuit:</b> a circuit whose output depends on the present inputs and on the <b>previous state</b>. It contains combinational logic plus memory elements connected through feedback. Sequential circuits are <b>synchronous</b> (state changes only at clock pulses) or <b>asynchronous</b> (state changes whenever inputs change).</p>
+<figure>
+<svg width="400" height="120" viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="ca3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<rect x="110" y="15" width="120" height="45" fill="#eef2fb" stroke="#2f4b8f"/><text x="122" y="42">Combinational logic</text>
+<rect x="125" y="78" width="90" height="34" fill="#eef2fb" stroke="#2f4b8f"/><text x="135" y="99">Flip-flops</text>
+<g stroke="#333" fill="none" marker-end="url(#ca3)"><line x1="30" y1="37" x2="108" y2="37"/><line x1="230" y1="30" x2="320" y2="30"/><polyline points="230,48 260,48 260,95 217,95"/><polyline points="125,95 90,95 90,52 108,52"/></g>
+<text x="10" y="32">Inputs</text><text x="325" y="34">Outputs</text><text x="265" y="80">next state</text><text x="40" y="88">present state</text>
+</svg>
+<figcaption>Block diagram of a sequential circuit.</figcaption>
+</figure>
+<p><b>Latch:</b> a basic 1-bit memory made of two cross-coupled NOR (or NAND) gates. It is <b>level-sensitive</b>: output changes as long as the enable is active.</p>
+<p><b>Flip-flop:</b> a 1-bit memory that changes state only at the <b>edge</b> of the clock (rising or falling). It has two outputs Q and Q&prime;, always complements of each other.</p>
+<table><tr><th>Latch</th><th>Flip-flop</th></tr><tr><td>Level-triggered</td><td>Edge-triggered</td></tr><tr><td>No clock / uses enable</td><td>Uses clock</td></tr><tr><td>Faster, simpler</td><td>More reliable in synchronous systems</td></tr></table>
+
+<h4>(a) SR flip-flop</h4>
+<p>Inputs S (set) and R (reset) with clock. Built from an SR latch (two cross-coupled NOR gates, or NAND gates) with two AND/NAND gates that pass S and R only when the clock is 1.</p>
+<figure>
+<svg width="520" height="150" viewBox="0 0 520 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb" stroke-width="1.5">
+<path d="M80,15 L100,15 A18,18 0 0 1 100,51 L80,51 Z"/><path d="M80,85 L100,85 A18,18 0 0 1 100,121 L80,121 Z"/>
+<path d="M170,15 Q183,33 170,51 Q200,51 210,33 Q200,15 170,15 Z"/><circle cx="214" cy="33" r="4"/>
+<path d="M170,85 Q183,103 170,121 Q200,121 210,103 Q200,85 170,85 Z"/><circle cx="214" cy="103" r="4"/>
+<rect x="360" y="25" width="90" height="100"/>
+</g>
+<g stroke="#333" fill="none">
+<line x1="20" y1="24" x2="80" y2="24"/><line x1="20" y1="112" x2="80" y2="112"/><polyline points="20,68 60,68 60,42 80,42"/><polyline points="60,68 60,94 80,94"/>
+<line x1="118" y1="33" x2="174" y2="25"/><line x1="118" y1="103" x2="174" y2="112"/>
+<line x1="218" y1="33" x2="270" y2="33"/><line x1="218" y1="103" x2="270" y2="103"/>
+<polyline points="240,33 240,60 160,80 160,94 174,94"/><polyline points="240,103 240,76 160,56 160,42 174,42"/>
+<line x1="340" y1="45" x2="360" y2="45"/><line x1="340" y1="105" x2="360" y2="105"/><polyline points="340,75 360,75"/><polyline points="360,68 370,75 360,82"/>
+<line x1="450" y1="45" x2="470" y2="45"/><line x1="450" y1="105" x2="470" y2="105"/>
+</g>
+<g fill="#12213f"><text x="8" y="28">R</text><text x="8" y="116">S</text><text x="2" y="72">CLK</text><text x="275" y="37">Q</text><text x="275" y="107">Q&#8242;</text>
+<text x="328" y="49">S</text><text x="328" y="109">R</text><text x="318" y="79">CLK</text><text x="435" y="49">Q</text><text x="430" y="109">Q&#8242;</text>
+<text x="80" y="142">Circuit: AND gates + NOR latch</text><text x="365" y="142">Graphic symbol</text></g>
+</svg>
+<figcaption>Clocked SR flip-flop: two AND gates pass R and S only when CLK = 1; two cross-coupled NOR gates form the latch (R drives the NOR gate whose output is Q, S drives the one whose output is Q&prime;).</figcaption>
+</figure>
+<table style="width:auto"><tr><th>S</th><th>R</th><th>Q(t+1)</th><th>Action</th></tr>
+<tr><td>0</td><td>0</td><td>Q(t)</td><td>No change</td></tr><tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr><tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr><tr><td>1</td><td>1</td><td>?</td><td>Invalid / indeterminate</td></tr></table>
+<p class="formula">Characteristic equation: Q(t+1) = S + R&prime;Q, with the condition SR = 0</p>
+<p><b>Drawback:</b> S = R = 1 is not allowed.</p>
+
+<h4>(b) JK flip-flop</h4>
+<p>The JK flip-flop removes the invalid state of SR. J acts like set, K like reset, and J = K = 1 makes the output <b>toggle</b> (complement). It is made from an SR flip-flop by feeding back the outputs: S = JQ&prime; and R = KQ (two 3-input AND gates receive J, CLK, Q&prime; and K, CLK, Q).</p>
+<figure>
+<svg width="520" height="150" viewBox="0 0 520 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb" stroke-width="1.5">
+<path d="M80,15 L100,15 A18,18 0 0 1 100,51 L80,51 Z"/><path d="M80,85 L100,85 A18,18 0 0 1 100,121 L80,121 Z"/>
+<rect x="160" y="15" width="80" height="106"/>
+<rect x="370" y="25" width="90" height="100"/>
+</g>
+<g stroke="#333" fill="none">
+<line x1="20" y1="22" x2="80" y2="22"/><line x1="20" y1="114" x2="80" y2="114"/><polyline points="20,68 55,68 55,33 80,33"/><polyline points="55,68 55,103 80,103"/>
+<line x1="118" y1="33" x2="160" y2="33"/><line x1="118" y1="103" x2="160" y2="103"/>
+<line x1="240" y1="33" x2="290" y2="33"/><line x1="240" y1="103" x2="290" y2="103"/>
+<polyline points="270,103 270,140 65,140 65,44 80,44"/><polyline points="280,33 280,6 70,6 70,92 80,92"/>
+<line x1="350" y1="45" x2="370" y2="45"/><line x1="350" y1="105" x2="370" y2="105"/><line x1="350" y1="75" x2="370" y2="75"/><polyline points="370,68 380,75 370,82"/>
+<line x1="460" y1="45" x2="480" y2="45"/><line x1="460" y1="105" x2="480" y2="105"/>
+</g>
+<g fill="#12213f"><text x="8" y="26">J</text><text x="8" y="118">K</text><text x="0" y="72">CLK</text><text x="165" y="37">S</text><text x="165" y="107">R</text><text x="180" y="72">SR latch</text>
+<text x="295" y="37">Q</text><text x="295" y="107">Q&#8242;</text><text x="125" y="58" font-size="9">JQ&#8242;</text><text x="125" y="96" font-size="9">KQ</text>
+<text x="338" y="49">J</text><text x="338" y="109">K</text><text x="328" y="79">CLK</text><text x="445" y="49">Q</text><text x="440" y="109">Q&#8242;</text><text x="385" y="142">Graphic symbol</text></g>
+</svg>
+<figcaption>JK flip-flop: Q&prime; is fed back to the J-side AND gate and Q to the K-side AND gate.</figcaption>
+</figure>
+<table style="width:auto"><tr><th>J</th><th>K</th><th>Q(t+1)</th><th>Action</th></tr>
+<tr><td>0</td><td>0</td><td>Q(t)</td><td>No change</td></tr><tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr><tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr><tr><td>1</td><td>1</td><td>Q&prime;(t)</td><td>Toggle (complement)</td></tr></table>
+<p class="formula">Characteristic equation: Q(t+1) = JQ&prime; + K&prime;Q</p>
+<p><b>Race-around condition:</b> with J = K = 1 and a long clock pulse, the output may toggle many times during one pulse. It is avoided by using edge triggering or a <b>master-slave JK flip-flop</b> (two flip-flops: master works when CLK = 1, slave copies it when CLK = 0).</p>
+<p><b>Excitation table of JK</b> (used in counter design): Q &rarr; Q(t+1): 0&rarr;0: J=0, K=X; 0&rarr;1: J=1, K=X; 1&rarr;0: J=X, K=1; 1&rarr;1: J=X, K=0.</p>
+<p><b>Conclusion:</b> SR is the basic flip-flop; JK is the most versatile one, used for counters and registers.</p>
+</div>
+
+<div class="qa">
+<h3>Q7. Explain D and T flip-flops.</h3>
+<table>
+<tr><th>Flip-flop</th><th>How made</th><th>Table</th><th>Characteristic equation</th><th>Use</th></tr>
+<tr><td><b>D (Data / Delay)</b></td><td>SR flip-flop with S = D and R = D&prime; (an inverter between them), so S = R = 1 never occurs</td><td>D=0 &rarr; Q=0; D=1 &rarr; Q=1</td><td>Q(t+1) = D</td><td>registers, storing data</td></tr>
+<tr><td><b>T (Toggle)</b></td><td>JK flip-flop with J and K joined together as T</td><td>T=0 &rarr; no change; T=1 &rarr; toggle</td><td>Q(t+1) = T &oplus; Q = TQ&prime; + T&prime;Q</td><td>counters, frequency division</td></tr>
+</table>
+</div>
+
+<h3>Registers and counters</h3>
+<ul>
+<li><b>Register:</b> a group of flip-flops that stores a binary word; an n-bit register has n flip-flops.</li>
+<li><b>Shift register:</b> a register whose contents move (shift) one position left or right on each clock pulse.</li>
+<li><b>Counter:</b> a register that goes through a fixed sequence of states (counts) on clock pulses.</li>
+</ul>
+
+<div class="qa">
+<h3>Q8. Design a 4-bit register with parallel load. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> "Parallel load" means all 4 bits are loaded at the same time in one clock pulse. A <b>load control</b> input decides whether new data is loaded or the old data is kept.</p>
+<p><b>Construction:</b> 4 D flip-flops share a common clock. In front of each flip-flop is a 2&times;1 multiplexer (or AND-OR gates):</p>
+<ul>
+<li><b>Load = 1:</b> data inputs I<sub>0</sub>–I<sub>3</sub> reach the D inputs, and are stored at the next clock edge.</li>
+<li><b>Load = 0:</b> each flip-flop's own output A<sub>i</sub> is fed back to its D input, so the content does not change.</li>
+<li>A common <b>Clear</b> input resets all flip-flops to 0.</li>
+</ul>
+<p class="formula">D<sub>i</sub> = Load &middot; I<sub>i</sub> + Load&prime; &middot; A<sub>i</sub> &nbsp;(i = 0 … 3)</p>
+<figure>
+<svg width="520" height="210" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="40" y="25" width="90" height="34"/><rect x="200" y="25" width="70" height="34"/>
+<rect x="40" y="70" width="90" height="34"/><rect x="200" y="70" width="70" height="34"/>
+<rect x="40" y="115" width="90" height="34"/><rect x="200" y="115" width="70" height="34"/>
+<rect x="40" y="160" width="90" height="34"/><rect x="200" y="160" width="70" height="34"/>
+</g>
+<g fill="#12213f">
+<text x="50" y="46">2&#215;1 MUX</text><text x="210" y="46">D FF  A0</text>
+<text x="50" y="91">2&#215;1 MUX</text><text x="210" y="91">D FF  A1</text>
+<text x="50" y="136">2&#215;1 MUX</text><text x="210" y="136">D FF  A2</text>
+<text x="50" y="181">2&#215;1 MUX</text><text x="210" y="181">D FF  A3</text>
+<text x="5" y="40">I0</text><text x="5" y="85">I1</text><text x="5" y="130">I2</text><text x="5" y="175">I3</text>
+<text x="330" y="46">A0</text><text x="330" y="91">A1</text><text x="330" y="136">A2</text><text x="330" y="181">A3</text>
+<text x="360" y="80">Load &#8594; select of every MUX</text><text x="360" y="98">Clock &#8594; all flip-flops</text><text x="360" y="116">Clear &#8594; all flip-flops</text><text x="360" y="134">Output fed back to MUX</text><text x="360" y="150">input "0" (hold)</text>
+</g>
+<g stroke="#333" fill="none">
+<line x1="20" y1="36" x2="40" y2="36"/><line x1="20" y1="81" x2="40" y2="81"/><line x1="20" y1="126" x2="40" y2="126"/><line x1="20" y1="171" x2="40" y2="171"/>
+<line x1="130" y1="42" x2="200" y2="42"/><line x1="130" y1="87" x2="200" y2="87"/><line x1="130" y1="132" x2="200" y2="132"/><line x1="130" y1="177" x2="200" y2="177"/>
+<line x1="270" y1="42" x2="325" y2="42"/><line x1="270" y1="87" x2="325" y2="87"/><line x1="270" y1="132" x2="325" y2="132"/><line x1="270" y1="177" x2="325" y2="177"/>
+<polyline points="300,42 300,20 30,20 30,50 40,50" stroke-dasharray="3"/>
+</g>
+</svg>
+<figcaption>4-bit register with parallel load (feedback shown for bit 0; the same for every bit).</figcaption>
+</figure>
+<p><b>Function table:</b> Clear = 1 &rArr; register = 0000; Load = 1 &rArr; A &larr; I (load); Load = 0 &rArr; A &larr; A (no change).</p>
+<p><b>Use:</b> registers such as AC, DR, IR in a CPU are registers with parallel load.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Short note: Shift register and bidirectional shift register with parallel load. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Shift register:</b> flip-flops connected in a chain so that the output of one is the input of the next. On each clock pulse every bit moves one position. A 4-bit shift-right register with D flip-flops: serial input &rarr; FF3 &rarr; FF2 &rarr; FF1 &rarr; FF0 &rarr; serial output.</p>
+<figure>
+<svg width="460" height="90" viewBox="0 0 460 90" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="ca4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<g stroke="#2f4b8f" fill="#eef2fb"><rect x="70" y="15" width="60" height="40"/><rect x="160" y="15" width="60" height="40"/><rect x="250" y="15" width="60" height="40"/><rect x="340" y="15" width="60" height="40"/></g>
+<g fill="#12213f"><text x="88" y="40">D FF</text><text x="178" y="40">D FF</text><text x="268" y="40">D FF</text><text x="358" y="40">D FF</text><text x="2" y="30">Serial</text><text x="2" y="44">input</text><text x="410" y="30">Serial</text><text x="410" y="44">output</text><text x="170" y="82">common clock to all flip-flops</text></g>
+<g stroke="#333" marker-end="url(#ca4)"><line x1="40" y1="35" x2="68" y2="35"/><line x1="130" y1="35" x2="158" y2="35"/><line x1="220" y1="35" x2="248" y2="35"/><line x1="310" y1="35" x2="338" y2="35"/><line x1="400" y1="35" x2="408" y2="35"/></g>
+<line x1="70" y1="68" x2="400" y2="68" stroke="#333" stroke-dasharray="4"/>
+</svg>
+</figure>
+<p><b>Types by data movement:</b> SISO (serial in, serial out), SIPO (serial in, parallel out), PISO (parallel in, serial out), PIPO (parallel in, parallel out).</p>
+<p><b>Bidirectional shift register with parallel load (universal shift register):</b> each flip-flop has a 4&times;1 MUX in front, controlled by two select lines S1 S0:</p>
+<table style="width:auto"><tr><th>S1</th><th>S0</th><th>Operation</th></tr><tr><td>0</td><td>0</td><td>No change (hold)</td></tr><tr><td>0</td><td>1</td><td>Shift right</td></tr><tr><td>1</td><td>0</td><td>Shift left</td></tr><tr><td>1</td><td>1</td><td>Parallel load</td></tr></table>
+<p><b>Uses:</b> serial-parallel conversion (in serial ports/USB), multiplication or division by 2 (shift left = &times;2, shift right = &divide;2), delay lines, ring counters.</p>
+</div>
+
+<div class="qa">
+<h3>Q10. Design a 4-bit synchronous binary counter using JK flip-flops. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> A counter counts clock pulses. In a <b>synchronous counter</b> all flip-flops receive the <b>same clock</b> and change at the same time. A 4-bit binary counter counts 0000 to 1111 (0 to 15) and then repeats; it is a mod-16 counter.</p>
+<p><b>Rule (from the counting sequence):</b> bit A<sub>0</sub> toggles on every pulse; a higher bit toggles only when <b>all lower bits are 1</b>. Since a JK flip-flop with J = K = 1 toggles and with J = K = 0 holds:</p>
+<p class="formula">J<sub>0</sub> = K<sub>0</sub> = 1 ; J<sub>1</sub> = K<sub>1</sub> = A<sub>0</sub> ; J<sub>2</sub> = K<sub>2</sub> = A<sub>0</sub>A<sub>1</sub> ; J<sub>3</sub> = K<sub>3</sub> = A<sub>0</sub>A<sub>1</sub>A<sub>2</sub></p>
+<p>(This is also what the JK excitation table gives when applied to the state table.)</p>
+<figure>
+<svg width="560" height="190" viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="40" y="60" width="70" height="70"/><rect x="170" y="60" width="70" height="70"/><rect x="300" y="60" width="70" height="70"/><rect x="430" y="60" width="70" height="70"/>
+<rect x="250" y="15" width="40" height="22"/><rect x="380" y="15" width="40" height="22"/>
+</g>
+<g fill="#12213f">
+<text x="45" y="80">J</text><text x="45" y="122">K</text><text x="90" y="80">A0</text>
+<text x="175" y="80">J</text><text x="175" y="122">K</text><text x="220" y="80">A1</text>
+<text x="305" y="80">J</text><text x="305" y="122">K</text><text x="350" y="80">A2</text>
+<text x="435" y="80">J</text><text x="435" y="122">K</text><text x="480" y="80">A3</text>
+<text x="256" y="30">AND</text><text x="386" y="30">AND</text>
+<text x="2" y="80">1</text><text x="2" y="122">1</text><text x="2" y="176">Clock (common)</text>
+<text x="70" y="12">Outputs: A3 A2 A1 A0</text>
+</g>
+<g stroke="#333" fill="none">
+<line x1="10" y1="76" x2="40" y2="76"/><line x1="10" y1="118" x2="40" y2="118"/>
+<polyline points="110,76 140,76 140,118 170,118"/><polyline points="140,76 170,76"/>
+<polyline points="140,76 140,22 250,22"/><polyline points="240,76 245,76 245,32 250,32"/>
+<polyline points="290,26 295,26 295,118 300,118"/><polyline points="295,76 300,76"/>
+<polyline points="295,26 295,8 375,8 375,22 380,22"/><polyline points="370,76 375,76 375,32 380,32"/>
+<polyline points="420,26 425,26 425,118 430,118"/><polyline points="425,76 430,76"/>
+<line x1="10" y1="165" x2="470" y2="165"/><line x1="75" y1="165" x2="75" y2="130"/><line x1="205" y1="165" x2="205" y2="130"/><line x1="335" y1="165" x2="335" y2="130"/><line x1="465" y1="165" x2="465" y2="130"/>
+<line x1="110" y1="76" x2="125" y2="76"/><line x1="500" y1="76" x2="520" y2="76"/>
+</g>
+</svg>
+<figcaption>4-bit synchronous binary counter: AND gates make J<sub>2</sub>=K<sub>2</sub>=A<sub>0</sub>A<sub>1</sub> and J<sub>3</sub>=K<sub>3</sub>=A<sub>0</sub>A<sub>1</sub>A<sub>2</sub>; all flip-flops share one clock.</figcaption>
+</figure>
+<table style="width:auto"><tr><th>Clock</th><th>A3 A2 A1 A0</th><th>Clock</th><th>A3 A2 A1 A0</th></tr>
+<tr><td>0</td><td>0000</td><td>8</td><td>1000</td></tr><tr><td>1</td><td>0001</td><td>9</td><td>1001</td></tr><tr><td>2</td><td>0010</td><td>10</td><td>1010</td></tr><tr><td>3</td><td>0011</td><td>11</td><td>1011</td></tr>
+<tr><td>4</td><td>0100</td><td>12</td><td>1100</td></tr><tr><td>5</td><td>0101</td><td>13</td><td>1101</td></tr><tr><td>6</td><td>0110</td><td>14</td><td>1110</td></tr><tr><td>7</td><td>0111</td><td>15</td><td>1111 &rarr; 0000</td></tr></table>
+<p><b>Asynchronous (ripple) counter:</b> only the first flip-flop gets the external clock; each next flip-flop is clocked by the output of the previous one. All J = K = 1 (toggle mode). Simple but slow, because the change "ripples" through flip-flops one by one (propagation delay adds up).</p>
+<table><tr><th>Synchronous counter</th><th>Asynchronous (ripple) counter</th></tr>
+<tr><td>Common clock to all flip-flops</td><td>Clock only to the first flip-flop</td></tr><tr><td>Fast, no ripple delay</td><td>Slow; delay = n &times; flip-flop delay</td></tr><tr><td>Needs extra AND gates</td><td>Simple, no extra gates</td></tr><tr><td>No glitches</td><td>Temporary false states (glitches)</td></tr></table>
+<p><b>Conclusion:</b> The synchronous design is used where speed matters, e.g. the program counter of a CPU.</p>
+</div>
+
+<!-- ============================ UNIT III ============================ -->
+<h2>Unit III – Basic Computer Organization and Central Processing Unit</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Instruction:</b> a binary code that tells the computer to perform one specific operation (e.g. ADD, LOAD).</li>
+<li><b>Instruction code:</b> a group of bits divided into parts: the <b>operation code (opcode)</b> says <i>what</i> to do, the <b>address</b> part says <i>where</i> the operand is.</li>
+<li><b>Operand:</b> the data on which the operation is performed.</li>
+<li><b>Stored program:</b> instructions are kept in memory and executed one by one.</li>
+<li><b>Effective address (EA):</b> the actual memory address where the operand is found.</li>
+</ul>
+
+<div class="qa">
+<h3>Q1. What is an instruction code? Explain direct and indirect addressing in the basic computer.</h3>
+<p>Mano's basic computer has a memory of 4096 words of 16 bits. Its instruction format is:</p>
+<figure>
+<svg width="420" height="70" viewBox="0 0 420 70" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#2f4b8f" fill="#eef2fb"><rect x="20" y="15" width="40" height="30"/><rect x="60" y="15" width="90" height="30"/><rect x="150" y="15" width="250" height="30"/></g>
+<g fill="#12213f"><text x="35" y="35">I</text><text x="80" y="35">Opcode</text><text x="245" y="35">Address</text><text x="22" y="62">bit 15</text><text x="70" y="62">bits 14–12</text><text x="230" y="62">bits 11–0</text></g>
+</svg>
+</figure>
+<ul>
+<li>3-bit opcode &rArr; up to 8 codes; 12-bit address &rArr; 2<sup>12</sup> = 4096 memory words.</li>
+<li><b>I = 0, direct address:</b> the address part is the address of the operand. EA = address.</li>
+<li><b>I = 1, indirect address:</b> the address part points to a memory word that contains the address of the operand. EA = M[address]. It needs one extra memory access.</li>
+</ul>
+<p>Example: instruction ADD 457 with I = 0 adds M[457] to AC. With I = 1, if M[300] = 1350, ADD 300 (indirect) adds M[1350] to AC.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. What do you mean by computer registers? Discuss the eight registers of the basic computer organization. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> A register is a small, very fast storage unit inside the CPU, made of flip-flops. Registers hold instructions, addresses and data while they are being processed. They are much faster than main memory.</p>
+<p><b>Registers of Mano's basic computer:</b></p>
+<table>
+<tr><th>Symbol</th><th>Bits</th><th>Name</th><th>Function</th></tr>
+<tr><td>DR</td><td>16</td><td>Data Register</td><td>Holds the memory operand (data read from memory)</td></tr>
+<tr><td>AR</td><td>12</td><td>Address Register</td><td>Holds the address of the memory word to be accessed</td></tr>
+<tr><td>AC</td><td>16</td><td>Accumulator</td><td>Main processor register; holds one operand and the result of ALU operations</td></tr>
+<tr><td>IR</td><td>16</td><td>Instruction Register</td><td>Holds the instruction code currently being executed</td></tr>
+<tr><td>PC</td><td>12</td><td>Program Counter</td><td>Holds the address of the next instruction to be fetched</td></tr>
+<tr><td>TR</td><td>16</td><td>Temporary Register</td><td>Holds temporary data during processing</td></tr>
+<tr><td>INPR</td><td>8</td><td>Input Register</td><td>Holds the 8-bit character received from the input device</td></tr>
+<tr><td>OUTR</td><td>8</td><td>Output Register</td><td>Holds the 8-bit character to be sent to the output device</td></tr>
+</table>
+<p>Also used: <b>E</b> (1-bit extended accumulator / carry flip-flop), <b>I</b>, <b>S</b> (start/stop), <b>R</b> (interrupt), <b>IEN</b> (interrupt enable), <b>FGI/FGO</b> (input/output flags) flip-flops, and the <b>sequence counter SC</b>.</p>
+<figure>
+<svg width="520" height="250" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<rect x="60" y="10" width="20" height="230" fill="#9bb6e8" stroke="#2f4b8f"/>
+<text x="20" y="130" transform="rotate(-90 30 130)">16-bit common bus</text>
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="150" y="10" width="170" height="24"/><rect x="150" y="40" width="170" height="24"/><rect x="150" y="70" width="170" height="24"/><rect x="150" y="100" width="170" height="24"/>
+<rect x="150" y="130" width="170" height="24"/><rect x="150" y="160" width="170" height="24"/><rect x="150" y="190" width="170" height="24"/><rect x="150" y="220" width="170" height="24"/>
+<rect x="380" y="100" width="110" height="54"/>
+</g>
+<g fill="#12213f">
+<text x="160" y="27">Memory unit 4096 &#215; 16</text><text x="160" y="57">AR (12)</text><text x="160" y="87">PC (12)</text><text x="160" y="117">DR (16)</text>
+<text x="160" y="147">AC (16)  &#8592; ALU, E</text><text x="160" y="177">INPR (8)</text><text x="160" y="207">IR (16)</text><text x="160" y="237">TR (16)    OUTR (8)</text>
+<text x="390" y="122">S2 S1 S0 select</text><text x="390" y="140">which register</text><text x="390" y="152">drives the bus</text>
+</g>
+<g stroke="#333"><line x1="80" y1="22" x2="150" y2="22"/><line x1="80" y1="52" x2="150" y2="52"/><line x1="80" y1="82" x2="150" y2="82"/><line x1="80" y1="112" x2="150" y2="112"/><line x1="80" y1="142" x2="150" y2="142"/><line x1="80" y1="172" x2="150" y2="172"/><line x1="80" y1="202" x2="150" y2="202"/><line x1="80" y1="232" x2="150" y2="232"/></g>
+</svg>
+<figcaption>Basic computer registers connected to a common bus (simplified).</figcaption>
+</figure>
+<p><b>Common bus:</b> instead of wires between every pair of registers, all registers and memory are connected to one 16-bit bus. Three select lines S2 S1 S0 decide which register places its contents on the bus (using multiplexers); the destination register's LD (load) input is enabled to receive it.</p>
+<p><b>Conclusion:</b> These registers, together with the bus, ALU and control unit, make up the complete basic computer.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. Explain the instructions of the basic computer (memory-reference, register-reference, input-output). <span class="imp">★</span></h3>
+<table>
+<tr><th>Type</th><th>Identified by</th><th>Examples</th></tr>
+<tr><td>Memory-reference</td><td>opcode 000–110 (I = 0 or 1)</td><td>AND, ADD, LDA, STA, BUN, BSA, ISZ</td></tr>
+<tr><td>Register-reference</td><td>opcode 111, I = 0 (7xxx)</td><td>CLA, CLE, CMA, CME, CIR, CIL, INC, SPA, SNA, SZA, SZE, HLT</td></tr>
+<tr><td>Input-output</td><td>opcode 111, I = 1 (Fxxx)</td><td>INP, OUT, SKI, SKO, ION, IOF</td></tr>
+</table>
+<p><b>Memory-reference instructions:</b></p>
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>Operation</th></tr>
+<tr><td>AND</td><td>AND memory word to AC</td><td>AC &larr; AC &and; M[EA]</td></tr>
+<tr><td>ADD</td><td>Add memory word to AC</td><td>AC &larr; AC + M[EA], E &larr; carry</td></tr>
+<tr><td>LDA</td><td>Load memory word to AC</td><td>AC &larr; M[EA]</td></tr>
+<tr><td>STA</td><td>Store AC in memory</td><td>M[EA] &larr; AC</td></tr>
+<tr><td>BUN</td><td>Branch unconditionally</td><td>PC &larr; EA</td></tr>
+<tr><td>BSA</td><td>Branch and save return address</td><td>M[EA] &larr; PC, PC &larr; EA + 1 (subroutine call)</td></tr>
+<tr><td>ISZ</td><td>Increment and skip if zero</td><td>M[EA] &larr; M[EA] + 1; if result = 0 then PC &larr; PC + 1</td></tr>
+</table>
+<p><b>Instruction set completeness:</b> a computer needs arithmetic/logic, data-transfer, program-control and I/O instructions. The basic computer has all of these, so it is complete (though not efficient).</p>
+</div>
+
+<div class="qa">
+<h3>Q4. Explain timing and control in the basic computer.</h3>
+<p>The control unit generates control signals in the correct order. Mano's basic computer uses a <b>hardwired control unit</b>:</p>
+<ul>
+<li>A 4-bit <b>sequence counter (SC)</b> counts clock pulses; a 4&times;16 decoder turns its value into timing signals T<sub>0</sub>, T<sub>1</sub>, … T<sub>15</sub>.</li>
+<li>The opcode bits of IR go to a 3&times;8 decoder giving D<sub>0</sub>–D<sub>7</sub>; bit 15 is copied to flip-flop I.</li>
+<li>Control logic gates combine T<sub>i</sub>, D<sub>j</sub>, I and other flags to produce micro-operation signals (e.g. D<sub>2</sub>T<sub>5</sub>: AC &larr; DR for LDA). After an instruction finishes, SC is cleared to 0.</li>
+</ul>
+<table><tr><th>Hardwired control</th><th>Microprogrammed control</th></tr>
+<tr><td>Control logic made of gates, flip-flops, decoders</td><td>Control signals stored as microinstructions in a control memory</td></tr>
+<tr><td>Fast</td><td>Slower</td></tr><tr><td>Hard to modify</td><td>Easy to modify (change the microprogram)</td></tr><tr><td>Used in RISC</td><td>Used in CISC</td></tr></table>
+</div>
+
+<div class="qa">
+<h3>Q5. What do you understand by a computer instruction? Explain the instruction cycle with an example. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Computer instruction:</b> a binary-coded command that tells the CPU to perform a specific operation. It contains an opcode and usually address/operand information. A program is a sequence of instructions stored in memory.</p>
+<p><b>Instruction cycle:</b> the complete process the CPU follows to execute one instruction. It repeats for every instruction until HLT. Phases:</p>
+<ol>
+<li><b>Fetch:</b> read the instruction from memory at address PC into IR; increment PC.</li>
+<li><b>Decode:</b> the control unit decodes the opcode to know what to do.</li>
+<li><b>Read effective address:</b> if the instruction is indirect (I = 1), read the operand address from memory.</li>
+<li><b>Execute:</b> perform the operation; then go back to fetch.</li>
+</ol>
+<p><b>Micro-operations (basic computer):</b></p>
+<pre>
+T0:  AR &larr; PC                         (fetch)
+T1:  IR &larr; M[AR],  PC &larr; PC + 1        (fetch)
+T2:  D0..D7 &larr; decode IR(12-14), AR &larr; IR(0-11), I &larr; IR(15)   (decode)
+T3:  if I = 1 (indirect): AR &larr; M[AR]                         (effective address)
+T4…: execute the instruction, then SC &larr; 0
+</pre>
+<figure>
+<svg width="420" height="300" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="ca5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="130" y="10" width="160" height="34" rx="6"/><rect x="130" y="65" width="160" height="34" rx="6"/>
+<polygon points="210,120 270,145 210,170 150,145"/>
+<rect x="20" y="195" width="150" height="34" rx="6"/><rect x="250" y="195" width="150" height="34" rx="6"/>
+<rect x="130" y="250" width="160" height="34" rx="6"/>
+</g>
+<g fill="#12213f"><text x="140" y="31">Fetch: IR &#8592; M[PC], PC+1</text><text x="160" y="86">Decode opcode</text><text x="190" y="149">I = 1 ?</text>
+<text x="30" y="216">Indirect: AR &#8592; M[AR]</text><text x="270" y="216">Direct: use AR</text><text x="140" y="271">Execute instruction</text>
+<text x="120" y="140">Yes</text><text x="280" y="140">No</text></g>
+<g stroke="#333" fill="none" marker-end="url(#ca5)">
+<line x1="210" y1="44" x2="210" y2="63"/><line x1="210" y1="99" x2="210" y2="118"/>
+<polyline points="150,145 95,145 95,193"/><polyline points="270,145 325,145 325,193"/>
+<polyline points="95,229 95,240 200,240 200,248"/><polyline points="325,229 325,240 220,240 220,248"/>
+<polyline points="290,267 410,267 410,27 292,27"/>
+</g>
+<text x="350" y="180" fill="#12213f">repeat</text>
+</svg>
+<figcaption>Flowchart of the instruction cycle.</figcaption>
+</figure>
+<p><b>Example:</b> Suppose PC = 100 and M[100] = 1205 (hex: I = 0, opcode 001 = ADD, address 205), M[205] = 0007, AC = 0003.</p>
+<ul>
+<li>Fetch: AR &larr; 100; IR &larr; 1205; PC &larr; 101.</li>
+<li>Decode: opcode 001 &rArr; ADD (D<sub>1</sub> = 1); AR &larr; 205; I = 0 (direct).</li>
+<li>Execute: DR &larr; M[205] = 0007; AC &larr; AC + DR = 000A; SC &larr; 0.</li>
+<li>Next cycle fetches the instruction at 101.</li>
+</ul>
+<p><b>Interrupt cycle:</b> at the end of each instruction, if an interrupt is pending (R = 1 and IEN = 1), the CPU saves PC in memory location 0 and jumps to location 1 where the interrupt service routine starts.</p>
+<p><b>Conclusion:</b> The fetch–decode–execute cycle is the heartbeat of every processor.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. Explain input-output and interrupt in the basic computer.</h3>
+<p>The basic computer has an 8-bit input register INPR (from keyboard) and output register OUTR (to printer). Flag <b>FGI</b> = 1 when a new character is ready in INPR; flag <b>FGO</b> = 1 when the printer is ready for a new character. With <b>programmed I/O</b>, the program repeatedly checks the flags (SKI, SKO) – wasting CPU time. With <b>interrupt</b>, the CPU continues its program and is interrupted only when a flag becomes 1 (if IEN = 1). Instructions ION/IOF set/clear IEN.</p>
+</div>
+
+<div class="qa">
+<h3>Q7. Explain the general register organization of a CPU.</h3>
+<p>Instead of a single accumulator, the CPU has a set of general-purpose registers (e.g. R1–R7) connected through two multiplexers to the ALU. Operation example R1 &larr; R2 + R3:</p>
+<ul>
+<li>MUX A selects R2 (SELA), MUX B selects R3 (SELB) &rarr; buses A and B carry them to the ALU.</li>
+<li>ALU performs ADD (OPR).</li>
+<li>A 3&times;8 decoder (SELD) enables the load input of R1 to store the result.</li>
+</ul>
+<p>The control word = SELA | SELB | SELD | OPR (3 + 3 + 3 + 5 = 14 bits). Advantages: fewer memory accesses, faster execution, intermediate results kept in the CPU.</p>
+</div>
+
+<div class="qa">
+<h3>Q8. Discuss stack organization. Explain memory stack and instruction formats (three-, two-, one- and zero-address). <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Stack:</b> a storage area that works on the <b>LIFO (Last In, First Out)</b> principle – the last item stored is the first one removed, like a pile of plates. A register called the <b>Stack Pointer (SP)</b> holds the address of the top of the stack. Operations: <b>PUSH</b> (insert) and <b>POP</b> (remove).</p>
+<p><b>Register stack:</b> a small stack built from a set of registers (e.g. 64 words) inside the CPU, with flags FULL and EMPTY.</p>
+<pre>
+PUSH:  SP &larr; SP + 1;  M[SP] &larr; DR;  if SP = 0 then FULL &larr; 1;  EMPTY &larr; 0
+POP :  DR &larr; M[SP];  SP &larr; SP − 1;  if SP = 0 then EMPTY &larr; 1;  FULL &larr; 0
+</pre>
+<p><b>Memory stack:</b> a part of main memory is used as the stack. Memory is divided into program, data and stack segments. In Mano's example the stack grows towards <b>lower addresses</b>, starting from 4001 (first item at 4000):</p>
+<pre>
+PUSH:  SP &larr; SP − 1;  M[SP] &larr; DR
+POP :  DR &larr; M[SP];  SP &larr; SP + 1
+</pre>
+<figure>
+<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="ca6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<g stroke="#2f4b8f" fill="#eef2fb"><rect x="120" y="10" width="110" height="50"/><rect x="120" y="60" width="110" height="50"/><rect x="120" y="110" width="110" height="80"/></g>
+<g fill="#12213f"><text x="130" y="38">Program (PC)</text><text x="130" y="88">Data (AR)</text><text x="130" y="140">Stack</text><text x="130" y="155">grows upward to</text><text x="130" y="168">lower addresses</text>
+<text x="235" y="122">3997</text><text x="235" y="160">3999</text><text x="235" y="188">4000</text><text x="20" y="125">SP</text></g>
+<line x1="40" y1="122" x2="118" y2="122" stroke="#333" marker-end="url(#ca6)"/>
+</svg>
+<figcaption>Memory divided into program, data and stack segments.</figcaption>
+</figure>
+<p><b>Use of stacks:</b> subroutine calls and returns (saving return addresses), interrupts, evaluation of arithmetic expressions in <b>Reverse Polish Notation (postfix)</b>. Example: (3 + 4) &times; (5 + 6) = 3 4 + 5 6 + &times; &rArr; push 3, push 4, ADD (7), push 5, push 6, ADD (11), MUL (77).</p>
+<p><b>Instruction formats:</b> an instruction format is the layout of bits in an instruction: opcode field, address field(s) and mode field. Based on the number of address fields, for X = (A + B) * (C + D):</p>
+<table>
+<tr><th>Three-address</th><th>Two-address</th><th>One-address (accumulator)</th><th>Zero-address (stack)</th></tr>
+<tr><td><pre>ADD R1, A, B
+ADD R2, C, D
+MUL X, R1, R2</pre></td>
+<td><pre>MOV R1, A
+ADD R1, B
+MOV R2, C
+ADD R2, D
+MUL R1, R2
+MOV X, R1</pre></td>
+<td><pre>LOAD A
+ADD  B
+STORE T
+LOAD C
+ADD  D
+MUL  T
+STORE X</pre></td>
+<td><pre>PUSH A
+PUSH B
+ADD
+PUSH C
+PUSH D
+ADD
+MUL
+POP X</pre></td></tr>
+<tr><td>Short program, long instructions</td><td>Most common in commercial computers</td><td>Uses AC for one operand; T = temporary memory</td><td>Operands taken from top of stack; very short instructions</td></tr>
+</table>
+<p><b>RISC (load-store) style:</b> only LOAD and STORE access memory; all arithmetic is done in registers.</p>
+<p><b>Conclusion:</b> Stack organization gives zero-address instructions and is essential for subroutines and expression evaluation.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Explain addressing modes with examples. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> The addressing mode tells the CPU how to find the operand (how to calculate the effective address). Different modes give programming flexibility (pointers, arrays, loops, relocation) and reduce the number of bits in the address field.</p>
+<table>
+<tr><th>Mode</th><th>How the operand is found</th><th>Example</th></tr>
+<tr><td>Implied</td><td>Operand is implied in the instruction itself</td><td>CMA (complement AC), zero-address stack instructions</td></tr>
+<tr><td>Immediate</td><td>Operand is given in the instruction</td><td>LOAD #25 &rArr; AC &larr; 25</td></tr>
+<tr><td>Register</td><td>Operand is in a CPU register named in the instruction</td><td>LOAD R1 &rArr; AC &larr; R1</td></tr>
+<tr><td>Register indirect</td><td>The register holds the address of the operand</td><td>LOAD (R1) &rArr; AC &larr; M[R1]</td></tr>
+<tr><td>Autoincrement / Autodecrement</td><td>Register indirect, then register is incremented (or decremented before use)</td><td>LOAD (R1)+ – useful for arrays</td></tr>
+<tr><td>Direct</td><td>Address field is the effective address</td><td>LOAD 500 &rArr; AC &larr; M[500]</td></tr>
+<tr><td>Indirect</td><td>Address field points to a word holding the effective address</td><td>LOAD @500 &rArr; AC &larr; M[M[500]]</td></tr>
+<tr><td>Relative</td><td>EA = PC + address field (used for branches)</td><td>EA = PC + offset</td></tr>
+<tr><td>Indexed</td><td>EA = index register (XR) + address field (arrays)</td><td>EA = XR + 500</td></tr>
+<tr><td>Base register</td><td>EA = base register + address field (relocation of programs)</td><td>EA = BR + offset</td></tr>
+</table>
+<p><b>Numerical example (Mano):</b> Instruction "LOAD to AC" is stored at addresses 200–201 with address field 500; next instruction is at 202, so PC = 202 during execution. R1 = 400, XR = 100. Memory: M[399] = 450, M[400] = 700, M[500] = 800, M[600] = 900, M[702] = 325, M[800] = 300.</p>
+<table>
+<tr><th>Mode</th><th>Effective address</th><th>AC gets</th></tr>
+<tr><td>Direct</td><td>500</td><td>800</td></tr>
+<tr><td>Immediate</td><td>201 (operand in instruction)</td><td>500</td></tr>
+<tr><td>Indirect</td><td>M[500] = 800</td><td>300</td></tr>
+<tr><td>Relative</td><td>202 + 500 = 702</td><td>325</td></tr>
+<tr><td>Indexed</td><td>100 + 500 = 600</td><td>900</td></tr>
+<tr><td>Register</td><td>– (operand in R1)</td><td>400</td></tr>
+<tr><td>Register indirect</td><td>400</td><td>700</td></tr>
+<tr><td>Autoincrement</td><td>400 (then R1 = 401)</td><td>700</td></tr>
+<tr><td>Autodecrement</td><td>399 (R1 decremented first)</td><td>450</td></tr>
+</table>
+<p><b>Conclusion:</b> Addressing modes make programs shorter and more flexible; e.g. indexed mode is ideal for arrays and relative mode for branches.</p>
+</div>
+
+<div class="qa">
+<h3>Q10. Explain data transfer, data manipulation and program control instructions.</h3>
+<ul>
+<li><b>Data transfer:</b> move data without changing it – LOAD, STORE, MOVE, EXCHANGE, PUSH, POP, INPUT, OUTPUT.</li>
+<li><b>Data manipulation:</b> (i) <i>Arithmetic</i> – ADD, SUB, MUL, DIV, INC, DEC, NEG; (ii) <i>Logical and bit</i> – AND, OR, XOR, CLR, COM; (iii) <i>Shift</i> – logical shift, arithmetic shift, rotate (left/right).</li>
+<li><b>Program control:</b> change the sequence of execution – BR/JMP (branch/jump), conditional branch (BZ, BNZ, BC…), SKP (skip), CALL and RET (subroutine), CMP and TEST (set status flags), interrupts.</li>
+</ul>
+<p><b>Status flags:</b> C (carry), S (sign), Z (zero), V (overflow) – set by ALU operations and tested by conditional branches.</p>
+</div>
+
+<div class="qa">
+<h3>Q11. What is RISC? Compare RISC and CISC. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>CISC (Complex Instruction Set Computer):</b> has a large number of instructions, including complex ones that do many operations and access memory directly. Aim: fewer instructions per program, closer to high-level languages. Examples: Intel x86, VAX, IBM 370.</p>
+<p><b>RISC (Reduced Instruction Set Computer):</b> has a small set of simple instructions, each completing in one clock cycle, with only LOAD/STORE accessing memory. Aim: simple, fast hardware with pipelining. Examples: ARM (mobile phones), MIPS, SPARC, RISC-V, PowerPC.</p>
+<table>
+<tr><th>Feature</th><th>RISC</th><th>CISC</th></tr>
+<tr><td>Instruction set</td><td>Small, simple</td><td>Large, complex</td></tr>
+<tr><td>Addressing modes</td><td>Few</td><td>Many (12–24)</td></tr>
+<tr><td>Instruction length</td><td>Fixed</td><td>Variable</td></tr>
+<tr><td>Execution time</td><td>Mostly one clock cycle per instruction</td><td>Several cycles per instruction</td></tr>
+<tr><td>Memory access</td><td>Only LOAD/STORE</td><td>Many instructions access memory</td></tr>
+<tr><td>Registers</td><td>Many (often 32 or more; register windows)</td><td>Fewer</td></tr>
+<tr><td>Control unit</td><td>Hardwired (fast)</td><td>Microprogrammed</td></tr>
+<tr><td>Pipelining</td><td>Easy and efficient</td><td>Difficult</td></tr>
+<tr><td>Program size</td><td>Larger (more instructions)</td><td>Smaller</td></tr>
+<tr><td>Compiler</td><td>Does more work (optimization)</td><td>Simpler</td></tr>
+<tr><td>Power use</td><td>Low – used in mobiles, tablets</td><td>Higher – desktops, servers</td></tr>
+</table>
+<p><b>Conclusion:</b> Modern processors mix both ideas: Intel x86 chips translate CISC instructions into RISC-like micro-operations internally.</p>
+</div>
+
+<!-- ============================ UNIT IV ============================ -->
+<h2>Unit IV – Pipeline and Vector Processing, Input-Output and Memory Organization</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Parallel processing:</b> doing several data-processing tasks at the same time to increase speed (throughput).</li>
+<li><b>Pipelining:</b> splitting a task into sub-tasks (segments) done by separate stages, so that different tasks are in different stages at the same time – like an assembly line.</li>
+<li><b>Vector processing:</b> one instruction operates on whole arrays (vectors) of data.</li>
+<li><b>Peripheral device:</b> an input, output or storage device connected to the computer (keyboard, printer, disk).</li>
+<li><b>Interface:</b> hardware between the CPU bus and a peripheral that resolves differences in speed, data format and signals.</li>
+</ul>
+
+<div class="qa">
+<h3>Q1. What do you understand by parallel processing? Discuss the advantages of pipeline. Differentiate between arithmetic and instruction pipelines with examples. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Parallel processing:</b> a technique of performing many operations simultaneously, instead of one after another, to increase the computational speed. It can be achieved with multiple functional units (separate adder, multiplier…), pipelining, vector processors or multiple processors.</p>
+<p><b>Flynn's classification</b> (by number of instruction and data streams):</p>
+<table><tr><th>Class</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>SISD</td><td>Single instruction, single data</td><td>Simple uniprocessor</td></tr>
+<tr><td>SIMD</td><td>Single instruction, multiple data</td><td>Vector/array processors, GPUs</td></tr>
+<tr><td>MISD</td><td>Multiple instruction, single data</td><td>Rare (theoretical, fault-tolerant systems)</td></tr>
+<tr><td>MIMD</td><td>Multiple instruction, multiple data</td><td>Multicore processors, clusters</td></tr></table>
+<p><b>Pipelining:</b> a task is divided into k segments; each segment has its own hardware and a register (latch) between segments. A new task enters every clock cycle.</p>
+<p><b>Space-time diagram</b> (4-segment pipeline, 6 tasks T1–T6):</p>
+<table>
+<tr><th>Clock &rarr;</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+<tr><th>Segment 1</th><td>T1</td><td>T2</td><td>T3</td><td>T4</td><td>T5</td><td>T6</td><td></td><td></td><td></td></tr>
+<tr><th>Segment 2</th><td></td><td>T1</td><td>T2</td><td>T3</td><td>T4</td><td>T5</td><td>T6</td><td></td><td></td></tr>
+<tr><th>Segment 3</th><td></td><td></td><td>T1</td><td>T2</td><td>T3</td><td>T4</td><td>T5</td><td>T6</td><td></td></tr>
+<tr><th>Segment 4</th><td></td><td></td><td></td><td>T1</td><td>T2</td><td>T3</td><td>T4</td><td>T5</td><td>T6</td></tr>
+</table>
+<p class="formula">Pipeline time = (k + n − 1) t<sub>p</sub> ; Speedup S = n t<sub>n</sub> / ((k + n − 1) t<sub>p</sub>) &rarr; k (maximum) for large n</p>
+<p>Example: k = 4, t<sub>p</sub> = 20 ns, n = 100 tasks, non-pipelined t<sub>n</sub> = 80 ns: pipeline = 103 &times; 20 = 2060 ns; without = 100 &times; 80 = 8000 ns; speedup = 3.88. (Above: 6 tasks need 4 + 6 − 1 = 9 clocks instead of 24.)</p>
+<p><b>Advantages of pipeline:</b></p>
+<ul>
+<li>Higher <b>throughput</b> – one result per clock after the pipeline is full.</li>
+<li>Better use of hardware – all stages work at the same time.</li>
+<li>Higher clock speed possible because each stage is simple.</li>
+<li>Speedup approaches k (number of stages) for long streams of tasks.</li>
+<li>No need to duplicate the full hardware (cheaper than k separate processors).</li>
+</ul>
+<p><i>Limitations:</i> conflicts (hazards) – resource conflicts, data dependency and branch difficulties; unequal stage delays.</p>
+<p><b>Arithmetic pipeline:</b> divides an arithmetic operation into stages. Used for floating-point and fixed-point operations in high-speed computers. Example – <b>floating-point addition</b> X = A &times; 2<sup>a</sup>, Y = B &times; 2<sup>b</sup> in 4 segments: (1) compare exponents, (2) align mantissas, (3) add/subtract mantissas, (4) normalize the result.</p>
+<p><b>Instruction pipeline:</b> overlaps the fetch, decode and execute phases of different instructions. Example – 4-segment pipeline: FI (fetch instruction), DA (decode and calculate effective address), FO (fetch operand), EX (execute). While instruction 1 executes, instruction 2 fetches its operand, 3 is decoded and 4 is fetched.</p>
+<table>
+<tr><th>Point</th><th>Arithmetic pipeline</th><th>Instruction pipeline</th></tr>
+<tr><td>What is split</td><td>An arithmetic operation</td><td>The instruction cycle</td></tr>
+<tr><td>Stages</td><td>Compare exponents, align, add, normalize</td><td>Fetch, decode, fetch operand, execute</td></tr>
+<tr><td>Located in</td><td>ALU / floating-point unit</td><td>Control unit of the CPU</td></tr>
+<tr><td>Problems</td><td>Few (operations are independent)</td><td>Branches, data dependency, memory conflicts</td></tr>
+<tr><td>Example</td><td>Floating-point adder, multiplier</td><td>Overlapping execution of a program</td></tr>
+</table>
+<p><b>Conclusion:</b> Pipelining is the main reason modern processors execute nearly one (or more) instruction per clock.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Explain the RISC pipeline and vector processing.</h3>
+<p><b>RISC pipeline:</b> because RISC instructions are simple and of fixed length, a 3-segment pipeline is used: <b>I</b> – instruction fetch, <b>A</b> – ALU operation (decode, read registers, compute), <b>E</b> – execute/transfer to memory or register. Problems are handled by the compiler: <b>delayed load</b> (insert a NOP or reorder when an instruction needs data being loaded) and <b>delayed branch</b> (put a useful instruction after a branch so the pipeline is not wasted).</p>
+<p><b>Vector processing:</b> used for scientific problems with large arrays (weather forecasting, AI, image processing). One vector instruction like C(1:100) = A(1:100) + B(1:100) replaces a loop of 100 iterations, removing the fetch/decode overhead. Vector processors use pipelined arithmetic units and <b>memory interleaving</b> (memory split into modules that can be accessed at the same time). Supercomputers and GPUs use this idea.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. Short note: Peripheral devices. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p>Peripheral devices are devices attached to the computer to input, output or store data; they are outside the CPU and main memory.</p>
+<ul>
+<li><b>Input devices:</b> keyboard, mouse, touch screen, scanner, microphone, webcam, joystick, barcode reader, biometric (fingerprint) sensor.</li>
+<li><b>Output devices:</b> monitor (LCD/LED), printer (inkjet, laser, dot-matrix), plotter, speaker, projector.</li>
+<li><b>Storage (auxiliary) devices:</b> magnetic disk (HDD), SSD, optical disk (CD/DVD), magnetic tape, pen drive.</li>
+<li><b>Communication devices:</b> modem, network card.</li>
+</ul>
+<p>Peripherals are electromechanical and much slower than the CPU, use different data formats and codes (e.g. ASCII characters), and operate independently. So they are connected through an <b>I/O interface</b> (I/O controller), and data transfer uses methods like interrupt and DMA.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. What is an I/O interface? Why is it needed?</h3>
+<p>An I/O interface is a special hardware unit between the CPU/system bus and each peripheral. It is needed because:</p>
+<ol>
+<li>Peripherals are electromechanical; the CPU is electronic – signals differ.</li>
+<li>Data transfer rate of peripherals is much slower than the CPU.</li>
+<li>Data codes and formats differ (bytes vs words, serial vs parallel).</li>
+<li>Operating modes of each peripheral are different; they must not disturb each other.</li>
+</ol>
+<p>The interface contains data registers, a status register, a control register and address decoding logic. The CPU uses an I/O bus with data, address and control lines; commands are control, status, data output and data input. I/O can be <b>isolated</b> (separate I/O instructions IN/OUT) or <b>memory-mapped</b> (I/O registers have memory addresses).</p>
+</div>
+
+<div class="qa">
+<h3>Q5. Explain asynchronous data transfer. What is strobe control? Explain handshaking. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> In <b>synchronous</b> transfer, both units share a common clock. In <b>asynchronous</b> data transfer, the two units (e.g. CPU and an I/O interface) have their own independent clocks, so extra control signals are needed to tell when data is valid. Two methods: <b>strobe</b> and <b>handshaking</b>.</p>
+<p><b>Strobe control:</b> uses <b>one control line</b> (the strobe) to indicate the time when data is valid on the bus. The strobe may be activated by the source or by the destination.</p>
+<ul>
+<li><b>Source-initiated:</b> the source places data on the bus, then raises the strobe; the destination reads the data while the strobe is high; then the source removes the strobe and the data.</li>
+<li><b>Destination-initiated:</b> the destination raises the strobe to request data; the source then places data on the bus; the destination reads it and lowers the strobe.</li>
+</ul>
+<figure>
+<svg width="520" height="150" viewBox="0 0 520 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="ca7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<g stroke="#2f4b8f" fill="#eef2fb"><rect x="10" y="30" width="80" height="60"/><rect x="170" y="30" width="80" height="60"/></g>
+<g fill="#12213f"><text x="28" y="64">Source</text><text x="178" y="64">Destination</text><text x="110" y="40">Data bus</text><text x="112" y="88">Strobe</text>
+<text x="290" y="45">Data</text><text x="290" y="95">Strobe</text><text x="330" y="140">time &#8594;</text></g>
+<g stroke="#333" fill="none" marker-end="url(#ca7)"><line x1="90" y1="48" x2="168" y2="48"/><line x1="90" y1="78" x2="168" y2="78"/></g>
+<g stroke="#2f4b8f" stroke-width="2" fill="none">
+<polyline points="330,48 360,48 365,33 440,33 445,48 500,48"/><polyline points="330,48 360,48 365,58 440,58 445,48"/>
+<polyline points="330,100 380,100 380,80 425,80 425,100 500,100"/>
+</g>
+<text x="380" y="50" fill="#12213f" font-size="10">valid data</text>
+</svg>
+<figcaption>Source-initiated strobe: strobe goes high only while the data is valid.</figcaption>
+</figure>
+<p><b>Disadvantage of strobe:</b> the source has no way of knowing whether the destination actually received the data (and vice versa).</p>
+<p><b>Handshaking:</b> uses <b>two control lines</b> – one from source to destination and one back – so each unit confirms the other's action.</p>
+<ul>
+<li><b>Source-initiated:</b> (1) source places data and raises <i>Data Valid</i>; (2) destination accepts data and raises <i>Data Accepted</i>; (3) source removes data and lowers Data Valid; (4) destination lowers Data Accepted – ready for next transfer.</li>
+<li><b>Destination-initiated:</b> destination raises <i>Ready for Data</i>; source places data and raises Data Valid; destination reads and lowers Ready for Data; source lowers Data Valid.</li>
+</ul>
+<p>Handshaking is reliable and also allows a <b>time-out</b> to detect a failed unit. <b>Asynchronous serial transfer</b> (e.g. UART) sends each character with a start bit (0), data bits and stop bit(s) (1).</p>
+<p><b>Conclusion:</b> Strobe is simple; handshaking adds acknowledgment for reliable transfer between units with different speeds.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. Explain the modes of data transfer: programmed I/O, interrupt-initiated I/O and DMA. <span class="imp">★</span></h3>
+<ol>
+<li><b>Programmed I/O:</b> the CPU executes a program that keeps checking (polling) the status flag of the device and transfers each word itself. Simple but wastes CPU time while waiting for slow devices.</li>
+<li><b>Interrupt-initiated I/O:</b> the CPU continues other work; when the device is ready it sends an <b>interrupt</b> signal. The CPU saves the return address, runs the interrupt service routine to transfer data, then returns. No busy waiting.</li>
+<li><b>Direct Memory Access (DMA):</b> a DMA controller transfers a whole block of data directly between the device and memory without involving the CPU for each word. The CPU only initializes the DMA controller (starting address, word count, direction).
+<ul><li>The DMA controller sends a <b>Bus Request (BR)</b>; the CPU finishes its current bus cycle, releases the buses and sends <b>Bus Grant (BG)</b>.</li>
+<li><b>Burst transfer:</b> the whole block is transferred at once. <b>Cycle stealing:</b> one word at a time, "stealing" one memory cycle from the CPU.</li>
+<li>When the word count becomes zero, the DMA controller interrupts the CPU to say the transfer is complete.</li></ul></li>
+</ol>
+<figure>
+<svg width="460" height="150" viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb"><rect x="20" y="20" width="80" height="50"/><rect x="190" y="20" width="90" height="50"/><rect x="360" y="20" width="80" height="50"/><rect x="190" y="95" width="90" height="40"/></g>
+<g fill="#12213f"><text x="48" y="50">CPU</text><text x="200" y="42">DMA</text><text x="200" y="57">controller</text><text x="375" y="50">Memory</text><text x="200" y="120">I/O device</text>
+<text x="110" y="35">BR &#8594;</text><text x="110" y="62">&#8592; BG</text><text x="290" y="15">address &amp; data bus</text></g>
+<g stroke="#333"><line x1="100" y1="40" x2="190" y2="40"/><line x1="100" y1="55" x2="190" y2="55"/><line x1="280" y1="45" x2="360" y2="45"/><line x1="235" y1="70" x2="235" y2="95"/></g>
+</svg>
+<figcaption>DMA: the controller takes the buses after Bus Grant and moves data between the device and memory.</figcaption>
+</figure>
+<p><b>IOP (Input-Output Processor):</b> a separate processor with its own instruction set (I/O programs) that handles all I/O for the CPU; more powerful than DMA. A data communication processor is an IOP for communication lines.</p>
+</div>
+
+<div class="qa">
+<h3>Q7. What is a priority interrupt? Explain daisy chaining.</h3>
+<p>When several devices request interrupts at the same time, the CPU must decide which to serve first. A <b>priority interrupt</b> system assigns priorities: fast devices like disks get high priority; slow devices like keyboards get low priority.</p>
+<ul>
+<li><b>Polling (software):</b> the CPU checks devices one by one in priority order. Simple but slow.</li>
+<li><b>Daisy chaining (hardware, serial):</b> all devices share one interrupt request line. The CPU's interrupt acknowledge signal passes from the highest-priority device to the next, in a chain. A device that requested an interrupt blocks the acknowledge (PO = 0) and places its <b>vector address</b> on the bus; others pass the acknowledge on (PI = 1 &rarr; PO = 1). So the device nearest the CPU has the highest priority.</li>
+<li><b>Parallel priority:</b> an interrupt register and a <b>priority encoder</b> select the highest-priority request; a mask register can disable chosen devices.</li>
+</ul>
+</div>
+
+<div class="qa">
+<h3>Q8. Explain the memory hierarchy with a diagram. <span class="imp">★</span> <span class="tag">2024-25 old</span></h3>
+<p><b>Introduction:</b> No single memory is fast, large and cheap at the same time. So computers use a hierarchy: small fast expensive memory near the CPU, and large slow cheap memory farther away.</p>
+<figure>
+<svg width="440" height="230" viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="ca8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<polygon points="170,10 200,10 220,50 150,50" fill="#9bb6e8" stroke="#2f4b8f"/>
+<polygon points="150,50 220,50 240,90 130,90" fill="#b4c8ee" stroke="#2f4b8f"/>
+<polygon points="130,90 240,90 260,130 110,130" fill="#cddbf4" stroke="#2f4b8f"/>
+<polygon points="110,130 260,130 280,170 90,170" fill="#e2eafa" stroke="#2f4b8f"/>
+<polygon points="90,170 280,170 300,210 70,210" fill="#f2f5fc" stroke="#2f4b8f"/>
+<g fill="#12213f"><text x="165" y="40">Reg.</text><text x="160" y="76">Cache</text><text x="140" y="116">Main memory</text><text x="130" y="155">Magnetic disk / SSD</text><text x="115" y="195">Magnetic tape / optical</text>
+<text x="320" y="30">faster, costlier</text><text x="320" y="44">per bit, smaller</text><text x="320" y="190">slower, cheaper</text><text x="320" y="204">per bit, larger</text>
+<text x="10" y="100">Primary</text><text x="10" y="114">(CPU direct)</text><text x="10" y="180">Auxiliary</text></g>
+<line x1="310" y1="55" x2="310" y2="175" stroke="#333" marker-end="url(#ca8)"/>
+</svg>
+<figcaption>Memory hierarchy.</figcaption>
+</figure>
+<table>
+<tr><th>Level</th><th>Typical size</th><th>Speed (access)</th><th>Notes</th></tr>
+<tr><td>Registers</td><td>bytes</td><td>&lt; 1 ns</td><td>inside CPU</td></tr>
+<tr><td>Cache (SRAM)</td><td>KB – MB</td><td>1–10 ns</td><td>L1, L2, L3</td></tr>
+<tr><td>Main memory (DRAM)</td><td>GB</td><td>50–100 ns</td><td>volatile</td></tr>
+<tr><td>Disk / SSD</td><td>hundreds of GB – TB</td><td>&micro;s – ms</td><td>non-volatile</td></tr>
+<tr><td>Tape / optical</td><td>TB</td><td>seconds</td><td>backup, archive</td></tr>
+</table>
+<p><b>Why it works – locality of reference:</b> programs tend to reuse recently used data (temporal locality) and nearby data (spatial locality), so keeping a small active part in fast memory gives speed close to the fastest level at a cost close to the cheapest.</p>
+<p><b>Conclusion:</b> The hierarchy balances speed, size and cost.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Explain main memory (RAM and ROM) and auxiliary memory.</h3>
+<ul>
+<li><b>RAM (Random Access Memory):</b> read/write, volatile. <b>Static RAM</b> uses flip-flops – fast, costly, used for cache. <b>Dynamic RAM</b> stores bits as charge on capacitors – needs refreshing, cheaper and denser, used for main memory.</li>
+<li><b>ROM (Read Only Memory):</b> non-volatile; holds permanent programs like the bootstrap loader/BIOS. Types: PROM (programmed once), EPROM (erased by UV light), EEPROM (erased electrically), flash.</li>
+<li><b>Memory address map:</b> a table showing which address range is assigned to each RAM and ROM chip; chip-select lines are driven by decoders from the high-order address bits.</li>
+<li><b>Auxiliary memory:</b> magnetic disks (surfaces divided into tracks and sectors; access time = seek time + rotational latency + transfer time), magnetic tape (sequential access), optical disks, SSD (flash, no moving parts).</li>
+</ul>
+</div>
+
+<div class="qa">
+<h3>Q10. What is associative memory?</h3>
+<p>Associative memory, or <b>Content Addressable Memory (CAM)</b>, is accessed by <b>content</b> rather than by address. A search word is compared with all words in parallel. It has an argument register (A, the search value), a key register (K, a mask that selects which bits to compare), the memory array and a match register (M) that marks words that match.</p>
+<p>Example: A = 101 111100, K = 111 000000 (compare only the first 3 bits). Word 1 = 100 111100 &rarr; no match; Word 2 = 101 000001 &rarr; match (M2 = 1).</p>
+<p><b>Advantages:</b> very fast search. <b>Disadvantage:</b> expensive (each cell has compare logic). <b>Uses:</b> cache tag lookup, TLB (translation look-aside buffer) in virtual memory, network routers.</p>
+</div>
+
+<div class="qa">
+<h3>Q11. What is cache memory? Explain its mapping techniques. <span class="imp">★</span></h3>
+<p><b>Cache memory</b> is a small, very fast memory (SRAM) between the CPU and main memory that holds copies of the most frequently used instructions and data.</p>
+<ul>
+<li><b>Hit:</b> the requested word is found in cache. <b>Miss:</b> not found – it is brought from main memory.</li>
+<li><b>Hit ratio</b> h = hits / (hits + misses). Average access time = h&middot;t<sub>c</sub> + (1 − h)(t<sub>c</sub> + t<sub>m</sub>) (or h&middot;t<sub>c</sub> + (1 − h)t<sub>m</sub> in the simple model).</li>
+<li>Example: t<sub>c</sub> = 10 ns, t<sub>m</sub> = 100 ns, h = 0.9: simple model average = 0.9&times;10 + 0.1&times;100 = 19 ns.</li>
+</ul>
+<p><b>Mapping</b> = how main memory blocks are placed in cache. Mano's example: main memory 32K words (15-bit address), cache 512 words.</p>
+<table>
+<tr><th>Technique</th><th>How it works</th><th>Pros / cons</th></tr>
+<tr><td><b>Associative mapping</b></td><td>Any block can go into any cache line; the full address (15 bits) and data are stored in an associative memory and searched in parallel.</td><td>Most flexible, best hit ratio; expensive.</td></tr>
+<tr><td><b>Direct mapping</b></td><td>Each memory block goes to exactly one cache line. Address = tag (6 bits) + index (9 bits). The index selects the line; the stored tag is compared with the address tag.</td><td>Simple and cheap; two blocks with the same index keep replacing each other (conflict misses).</td></tr>
+<tr><td><b>Set-associative mapping</b></td><td>Cache divided into sets; a block maps to one set but can go into any line (way) of that set. E.g. 2-way: each index word holds two tag-data pairs.</td><td>Compromise between the two; most common in real CPUs.</td></tr>
+</table>
+<p><b>Writing into cache:</b> <i>write-through</i> (update main memory at every write – memory always correct) or <i>write-back</i> (update only cache, mark line "dirty", write to memory when replaced – fewer memory writes). <b>Replacement algorithms:</b> FIFO, LRU (least recently used), random.</p>
+</div>
+
+<div class="qa">
+<h3>Q12. What is virtual memory? Explain paging and the memory management hardware. <span class="imp">★</span></h3>
+<p><b>Virtual memory</b> is a technique that gives the programmer the illusion of a very large main memory, although the physical main memory is small. Programs use <b>virtual (logical) addresses</b>; hardware translates them into <b>physical addresses</b>. Parts of the program not currently needed stay on disk.</p>
+<ul>
+<li><b>Address space:</b> set of virtual addresses (e.g. 1024K = 2<sup>20</sup> words). <b>Memory space:</b> set of physical addresses (e.g. 32K = 2<sup>15</sup>).</li>
+<li><b>Paging:</b> virtual memory is divided into fixed-size <b>pages</b> and physical memory into <b>page frames</b> of the same size. A <b>page table</b> maps page number &rarr; frame number, with a presence (valid) bit.</li>
+<li>Virtual address = page number + offset (word within page). Physical address = frame number + same offset.</li>
+<li><b>Page fault:</b> the page is not in main memory; the OS loads it from disk, possibly replacing another page using <b>FIFO</b>, <b>LRU</b> or <b>optimal</b> page replacement.</li>
+<li><b>TLB</b> (translation look-aside buffer): an associative memory that caches recent page-table entries to speed up translation.</li>
+</ul>
+<p><b>Memory management hardware (MMU):</b> handles (1) dynamic address translation (logical to physical), (2) sharing of common programs by several users, and (3) <b>protection</b> – stops one program from reading or overwriting another's area. It supports <b>segmentation</b> (variable-size logical blocks like code, data, stack) and segmented-page mapping, with protection bits such as read-only, execute-only, read/write and system-only.</p>
+<p><b>Conclusion:</b> Virtual memory lets large programs and many programs run at the same time on limited RAM.</p>
+</div>
+
+<div class="key">
+<b>Quick Revision – CC102</b>
+<ul>
+<li><b>Computer:</b> Input &rarr; CPU (ALU + CU + registers) + Memory &rarr; Output. Von Neumann = stored program, one memory for data and instructions.</li>
+<li><b>Boolean:</b> x + 0 = x, x&middot;1 = x, x + x&prime; = 1, x&middot;x&prime; = 0; absorption x + xy = x; De Morgan (x+y)&prime; = x&prime;y&prime;, (xy)&prime; = x&prime;+y&prime;; duality. NAND, NOR universal.</li>
+<li><b>K-map:</b> Gray order 00 01 11 10; groups of 1, 2, 4, 8; wrap around; X = don't care. SOP group 1s, POS group 0s.</li>
+<li><b>Codes:</b> Excess-3 = BCD + 3 (self-complementing); Gray – one bit changes; BCD add &gt; 9 &rArr; add 0110; ASCII 7-bit, EBCDIC 8-bit; parity, Hamming (7,4).</li>
+<li><b>Adders:</b> HA S = A&oplus;B, C = AB. FA S = A&oplus;B&oplus;C, C<sub>out</sub> = AB + BC + AC. FS D = A&oplus;B&oplus;B<sub>in</sub>, B<sub>out</sub> = A&prime;B + A&prime;B<sub>in</sub> + BB<sub>in</sub>.</li>
+<li><b>MSI:</b> Decoder n &rarr; 2<sup>n</sup>; encoder 2<sup>n</sup> &rarr; n; MUX 2<sup>n</sup> &rarr; 1 (n selects); DEMUX 1 &rarr; 2<sup>n</sup>. 5&times;32 = 2&times;4 + four 3&times;8.</li>
+<li><b>Flip-flops:</b> SR Q+ = S + R&prime;Q (SR = 0); JK Q+ = JQ&prime; + K&prime;Q; D Q+ = D; T Q+ = T&oplus;Q. Sync counter: J<sub>i</sub> = K<sub>i</sub> = AND of all lower bits.</li>
+<li><b>Basic computer registers:</b> DR16, AR12, AC16, IR16, PC12, TR16, INPR8, OUTR8. Instruction = I | opcode(3) | address(12). Cycle: fetch &rarr; decode &rarr; effective address &rarr; execute.</li>
+<li><b>Stack:</b> LIFO, SP; PUSH/POP; zero-address instructions; RPN. Instruction formats: 3, 2, 1, 0 address.</li>
+<li><b>Addressing modes:</b> implied, immediate, register, register indirect, auto inc/dec, direct, indirect, relative (PC+), indexed (XR+), base.</li>
+<li><b>RISC vs CISC:</b> few simple fixed-length instructions, load/store, hardwired, pipelined vs many complex variable-length instructions, microprogrammed.</li>
+<li><b>Pipeline:</b> time (k + n − 1)t<sub>p</sub>; speedup &rarr; k. Arithmetic pipeline (FP add: compare, align, add, normalize) vs instruction pipeline (FI, DA, FO, EX). Flynn: SISD, SIMD, MISD, MIMD.</li>
+<li><b>I/O:</b> strobe (one line) vs handshaking (two lines); programmed I/O, interrupt, DMA (BR/BG, burst, cycle stealing), IOP; daisy chain priority.</li>
+<li><b>Memory:</b> registers &gt; cache &gt; RAM &gt; disk &gt; tape; locality of reference; CAM; cache mapping: associative, direct, set-associative; virtual memory: pages, frames, page table, page fault, TLB.</li>
+</ul>
+</div>
+
+<p class="footer-note">Prepared from the SSJU Almora BCA NEP 2025-26 syllabus (CC102) and the 2025-26 Semester I Computer Architecture question paper, with related questions from the 2024-25 old-syllabus Computer Fundamentals paper. Standard references: M. Morris Mano – Computer System Architecture; M. Morris Mano – Digital Logic and Computer Design. Draw every circuit with proper gate symbols in the exam and verify doubtful points with your teacher.</p>

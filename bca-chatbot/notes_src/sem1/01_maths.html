@@ -1,0 +1,748 @@
+<!-- {"code": "CC101", "subject": "Mathematics Foundations to Computer Science - I", "order": 1} -->
+
+<h2 class="first">How to Use These Notes &amp; Paper Analysis</h2>
+<p>These notes follow the official SSJU BCA NEP 2025-26 syllabus for <b>CC101 Mathematics Foundations to Computer Science – I</b> (3 credits, theory only). The syllabus has <b>four units</b>:</p>
+<table>
+<tr><th>Unit</th><th>Topic</th><th>What the syllabus says</th></tr>
+<tr><td>I</td><td>Set, Relation and Function</td><td>Sets, set operations, Venn diagrams, Cartesian product, relations and their properties, matrix/digraph of a relation, equivalence relation and partition, closures, Warshall's algorithm, functions (one-one, onto, bijection, inverse, composition), exponential, logarithmic, polynomial, floor and ceiling functions.</td></tr>
+<tr><td>II</td><td>Counting and Recurrence Relation</td><td>Basics of counting, pigeonhole principle, permutation, combination, binomial coefficients, binomial theorem, recurrence relations (Fibonacci, Tower of Hanoi), solving linear recurrences with constant coefficients by the characteristic-roots method.</td></tr>
+<tr><td>III</td><td>Elementary Graph Theory</td><td>Graph terms, connected/disconnected graphs, subgraph, path, cycle, complete graph, digraph, weighted graph, Euler and Hamiltonian graphs, trees and their properties, spanning tree, planar graphs.</td></tr>
+<tr><td>IV</td><td>Matrix Algebra</td><td>Types of matrices, addition/subtraction/multiplication, determinant, symmetric, skew-symmetric and orthogonal matrices, rank, inverse, solving linear equations, eigen values and eigen vectors, Cayley-Hamilton theorem.</td></tr>
+</table>
+
+<h3>Paper pattern (External exam, 70 marks, 3 hours)</h3>
+<ul>
+<li><b>Section A:</b> 8 short questions, attempt any 5 &times; 5 marks = 25 marks. Write half to one page.</li>
+<li><b>Section B:</b> 5 long questions, attempt any 3 &times; 15 marks = 45 marks. Write 2–4 pages with full working.</li>
+<li>In maths, most marks come from <b>steps</b>. Write every step clearly, box the final answer.</li>
+</ul>
+
+<h3>What came in the 2025-26 paper (first paper of the new syllabus)</h3>
+<table>
+<tr><th>Unit</th><th>Questions asked in 2025-26</th></tr>
+<tr><td>I</td><td>Reflexive and transitive relation (example: reflexive + transitive but not symmetric); one-one and onto, prove f(x)=3x&sup3;+5 is a bijection; composition of functions, prove ho(gof)=(hog)of.</td></tr>
+<tr><td>II</td><td>Permutation &amp; combination (3-digit numbers from digits 1–9, no repetition); binomial theorem, expand (1−2x)<sup>5</sup>; recurrence relation and Fibonacci number, solve a<sub>r</sub>=a<sub>r−1</sub>+2a<sub>r−2</sub>; short note on pigeonhole principle.</td></tr>
+<tr><td>III</td><td>Maximum edges in a simple graph = n(n−1)/2; tree with more than one vertex has at least 2 leaves; graph representation and minimum edges for connected graph; short notes on Euler &amp; Hamiltonian graph and spanning tree.</td></tr>
+<tr><td>IV</td><td>A+B and A−B of 3&times;2 matrices; eigen values, eigen vectors and Cayley-Hamilton theorem; rank of a 3&times;3 matrix.</td></tr>
+</table>
+<p>The older (pre-NEP) "Basic Mathematics" paper of 2024-25 also asked <i>eigen values + Cayley-Hamilton</i>, <i>rank of a matrix</i>, <i>types of matrices and operations</i> and <i>Cramer's rule</i>. So Unit IV questions repeat a lot. Tags used below: <span class="tag">2025-26</span> = asked in the new-syllabus paper, <span class="tag">2024-25 old</span> = asked in the old-syllabus paper. <span class="imp">★</span> = very important / expected again.</p>
+
+<div class="key"><b>Strategy:</b> Every unit gives 2–4 questions. Unit IV (matrices) and Unit II (recurrence, binomial) are pure numericals – easy full marks if practised. Unit I and III need definitions + small proofs. Learn the definitions in this booklet word by word; they fetch the first 2 marks of every answer.</div>
+
+<!-- ============================ UNIT I ============================ -->
+<h2>Unit I – Set, Relation and Function</h2>
+
+<h4>Key definitions (simple language)</h4>
+<ul>
+<li><b>Set:</b> A well-defined collection of distinct objects. "Well-defined" means we can clearly say whether an object is in the set or not. Example: A = {1, 2, 3}. The objects are called <b>elements</b> (members). We write 2 &isin; A ("2 belongs to A").</li>
+<li><b>Empty (null) set &empty;:</b> a set with no element. <b>Universal set U:</b> the set of all elements under discussion.</li>
+<li><b>Subset:</b> A &sube; B if every element of A is also in B. <b>Proper subset</b> A &sub; B: A &sube; B and A &ne; B.</li>
+<li><b>Power set P(A):</b> the set of all subsets of A. If A has n elements, P(A) has 2<sup>n</sup> elements.</li>
+<li><b>Cardinality |A|:</b> number of elements in A.</li>
+<li><b>Cartesian product A &times; B:</b> set of all ordered pairs (a, b) with a &isin; A, b &isin; B. |A &times; B| = |A|&middot;|B|.</li>
+<li><b>Relation:</b> any subset R of A &times; B. If (a, b) &isin; R we write a R b ("a is related to b"). A relation on A means a subset of A &times; A.</li>
+<li><b>Function (mapping) f : A &rarr; B:</b> a relation in which <i>every</i> element of A is related to <i>exactly one</i> element of B. A is the <b>domain</b>, B is the <b>co-domain</b>, the set of actual outputs f(A) is the <b>range</b>.</li>
+</ul>
+
+<h3>Set operations and their properties</h3>
+<table>
+<tr><th>Operation</th><th>Symbol</th><th>Meaning</th><th>Example (A={1,2,3}, B={2,3,4}, U={1,…,6})</th></tr>
+<tr><td>Union</td><td>A &cup; B</td><td>elements in A or B or both</td><td>{1,2,3,4}</td></tr>
+<tr><td>Intersection</td><td>A &cap; B</td><td>elements common to A and B</td><td>{2,3}</td></tr>
+<tr><td>Difference</td><td>A − B</td><td>in A but not in B</td><td>{1}</td></tr>
+<tr><td>Complement</td><td>A&prime; or A<sup>c</sup></td><td>in U but not in A</td><td>{4,5,6}</td></tr>
+<tr><td>Symmetric difference</td><td>A &oplus; B</td><td>in A or B but not both = (A−B) &cup; (B−A)</td><td>{1,4}</td></tr>
+</table>
+<p><b>Laws of set algebra</b> (very useful for 5-mark proofs):</p>
+<table>
+<tr><th>Law</th><th>Form 1</th><th>Form 2</th></tr>
+<tr><td>Idempotent</td><td>A &cup; A = A</td><td>A &cap; A = A</td></tr>
+<tr><td>Identity</td><td>A &cup; &empty; = A</td><td>A &cap; U = A</td></tr>
+<tr><td>Domination</td><td>A &cup; U = U</td><td>A &cap; &empty; = &empty;</td></tr>
+<tr><td>Commutative</td><td>A &cup; B = B &cup; A</td><td>A &cap; B = B &cap; A</td></tr>
+<tr><td>Associative</td><td>A &cup; (B &cup; C) = (A &cup; B) &cup; C</td><td>A &cap; (B &cap; C) = (A &cap; B) &cap; C</td></tr>
+<tr><td>Distributive</td><td>A &cup; (B &cap; C) = (A &cup; B) &cap; (A &cup; C)</td><td>A &cap; (B &cup; C) = (A &cap; B) &cup; (A &cap; C)</td></tr>
+<tr><td>De Morgan's</td><td>(A &cup; B)&prime; = A&prime; &cap; B&prime;</td><td>(A &cap; B)&prime; = A&prime; &cup; B&prime;</td></tr>
+<tr><td>Complement</td><td>A &cup; A&prime; = U</td><td>A &cap; A&prime; = &empty;</td></tr>
+</table>
+<span class="formula">Inclusion–Exclusion: |A &cup; B| = |A| + |B| − |A &cap; B| ; |A &cup; B &cup; C| = |A|+|B|+|C| − |A&cap;B| − |B&cap;C| − |A&cap;C| + |A&cap;B&cap;C|</span>
+
+<figure>
+<svg width="520" height="150" viewBox="0 0 520 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<rect x="5" y="10" width="240" height="120" fill="none" stroke="#333"/><text x="12" y="26">U</text>
+<circle cx="100" cy="72" r="45" fill="#9bb6e8" fill-opacity="0.6" stroke="#2f4b8f"/>
+<circle cx="155" cy="72" r="45" fill="#9bb6e8" fill-opacity="0.6" stroke="#2f4b8f"/>
+<text x="75" y="76">A</text><text x="175" y="76">B</text>
+<text x="85" y="145">A &#8746; B (shaded)</text>
+<rect x="275" y="10" width="240" height="120" fill="none" stroke="#333"/><text x="282" y="26">U</text>
+<circle cx="370" cy="72" r="45" fill="none" stroke="#2f4b8f"/>
+<circle cx="425" cy="72" r="45" fill="none" stroke="#2f4b8f"/>
+<path d="M397.5,36 A45,45 0 0,1 397.5,108 A45,45 0 0,1 397.5,36 Z" fill="#9bb6e8"/>
+<text x="345" y="76">A</text><text x="445" y="76">B</text>
+<text x="355" y="145">A &#8745; B (shaded)</text>
+</svg>
+<figcaption>Venn diagrams: a rectangle shows U, circles show sets.</figcaption>
+</figure>
+
+<div class="qa">
+<h3>Q1. Define a set. Explain set operations with Venn diagrams. Prove De Morgan's law. <span class="imp">★</span></h3>
+<p><b>Introduction:</b> Set theory is the base of discrete mathematics. Databases, logic and programming all use sets.</p>
+<p><b>Definition:</b> A set is a well-defined collection of distinct objects, e.g. V = {a, e, i, o, u}.</p>
+<p><b>Operations:</b> union, intersection, difference, complement and symmetric difference (see table and Venn diagrams above).</p>
+<p><b>Proof of De Morgan's law (A &cup; B)&prime; = A&prime; &cap; B&prime;:</b></p>
+<p>Let x &isin; (A &cup; B)&prime;. Then x &notin; A &cup; B, so x &notin; A <i>and</i> x &notin; B. So x &isin; A&prime; and x &isin; B&prime;, i.e. x &isin; A&prime; &cap; B&prime;. Hence (A &cup; B)&prime; &sube; A&prime; &cap; B&prime;.</p>
+<p>Conversely let x &isin; A&prime; &cap; B&prime;. Then x &notin; A and x &notin; B, so x &notin; A &cup; B, i.e. x &isin; (A &cup; B)&prime;. Hence A&prime; &cap; B&prime; &sube; (A &cup; B)&prime;.</p>
+<p>Both sides are subsets of each other, so they are equal. &#8718;</p>
+<p><b>Check with example:</b> U={1,…,6}, A={1,2,3}, B={2,3,4}. A&cup;B={1,2,3,4}, (A&cup;B)&prime;={5,6}. A&prime;={4,5,6}, B&prime;={1,5,6}, A&prime;&cap;B&prime;={5,6}. Equal ✔.</p>
+<p><b>Conclusion:</b> Set operations obey fixed laws, which let us simplify set expressions just like algebra.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. In a class of 60 students, 35 like Maths, 30 like Computer and 15 like both. How many like neither?</h3>
+<p>|M &cup; C| = |M| + |C| − |M &cap; C| = 35 + 30 − 15 = 50.</p>
+<p>Students who like neither = 60 − 50 = <b>10</b>.</p>
+</div>
+
+<h3>Relations and their properties</h3>
+<p>Let R be a relation on a set A.</p>
+<table>
+<tr><th>Property</th><th>Condition</th><th>Example on A = {1,2,3}</th></tr>
+<tr><td>Reflexive</td><td>(a, a) &isin; R for every a &isin; A</td><td>"&le;" on numbers: 1&le;1</td></tr>
+<tr><td>Irreflexive</td><td>(a, a) &notin; R for every a</td><td>"&lt;"</td></tr>
+<tr><td>Symmetric</td><td>(a, b) &isin; R &rArr; (b, a) &isin; R</td><td>"is a sibling of"</td></tr>
+<tr><td>Antisymmetric</td><td>(a, b) &isin; R and (b, a) &isin; R &rArr; a = b</td><td>"&le;"</td></tr>
+<tr><td>Transitive</td><td>(a, b) &isin; R and (b, c) &isin; R &rArr; (a, c) &isin; R</td><td>"&le;", "is ancestor of"</td></tr>
+</table>
+<ul>
+<li><b>Equivalence relation:</b> reflexive + symmetric + transitive. Example: "has the same remainder when divided by 3" (congruence mod 3).</li>
+<li><b>Partial order:</b> reflexive + antisymmetric + transitive. Example: "&le;", "divides", "&sube;".</li>
+<li><b>Equivalence class [a]:</b> the set of all elements related to a: [a] = { x : x R a }.</li>
+<li><b>Partition of A:</b> a collection of non-empty, non-overlapping subsets whose union is A. Every equivalence relation splits A into a partition (its equivalence classes), and every partition gives an equivalence relation.</li>
+</ul>
+
+<div class="qa">
+<h3>Q3. Define reflexive and transitive relations. Give an example of a relation which is reflexive and transitive but not symmetric. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> A relation R on a set A is a subset of A &times; A. Its properties tell us how the elements are connected.</p>
+<p><b>Reflexive:</b> R is reflexive if every element is related to itself, i.e. (a, a) &isin; R for all a &isin; A.</p>
+<p><b>Transitive:</b> R is transitive if whenever a R b and b R c, then a R c.</p>
+<p><b>Example:</b> Let A = {1, 2, 3} and R = "less than or equal to" (&le;):</p>
+<p class="formula">R = {(1,1), (2,2), (3,3), (1,2), (1,3), (2,3)}</p>
+<ul>
+<li><b>Reflexive:</b> (1,1), (2,2), (3,3) all present ✔</li>
+<li><b>Transitive:</b> the only chain is (1,2) and (2,3) &rArr; (1,3) is present ✔ (pairs with a loop like (1,1),(1,2) give (1,2) which is present).</li>
+<li><b>Not symmetric:</b> (1,2) &isin; R but (2,1) &notin; R ✘</li>
+</ul>
+<p><b>Conclusion:</b> "&le;" on numbers is reflexive and transitive but not symmetric; such a relation (also antisymmetric) is called a partial order.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. Define equivalence relation. Show that congruence modulo 3 on integers is an equivalence relation and find its partition. <span class="imp">★</span></h3>
+<p><b>Definition:</b> A relation is an equivalence relation if it is reflexive, symmetric and transitive.</p>
+<p>Define a R b iff 3 divides (a − b), written a &equiv; b (mod 3).</p>
+<ul>
+<li><b>Reflexive:</b> a − a = 0 = 3&middot;0, so 3 | (a − a). ✔</li>
+<li><b>Symmetric:</b> if a − b = 3k then b − a = 3(−k). ✔</li>
+<li><b>Transitive:</b> if a − b = 3k and b − c = 3m then a − c = 3(k + m). ✔</li>
+</ul>
+<p><b>Equivalence classes (partition of Z):</b></p>
+<p class="formula">[0] = {…, −6, −3, 0, 3, 6, …}, [1] = {…, −5, −2, 1, 4, 7, …}, [2] = {…, −4, −1, 2, 5, 8, …}</p>
+<p>These three classes do not overlap and together cover all integers. So they form a partition of Z.</p>
+<p><b>Conclusion:</b> Equivalence relations "group together" equal-behaving elements; this idea is used in hashing (remainders) and in classifying data.</p>
+</div>
+
+<h3>Representing relations: matrix and digraph</h3>
+<p>For a relation R on A = {a<sub>1</sub>, …, a<sub>n</sub>}, the <b>relation matrix</b> M<sub>R</sub> is n &times; n with m<sub>ij</sub> = 1 if (a<sub>i</sub>, a<sub>j</sub>) &isin; R, otherwise 0. The <b>digraph</b> draws each element as a point (vertex) and each pair (a, b) as an arrow from a to b; (a, a) is a loop.</p>
+<p>Example: A = {1,2,3}, R = {(1,1),(1,2),(2,3),(3,1)}.</p>
+<table style="width:auto">
+<tr><th></th><th>1</th><th>2</th><th>3</th></tr>
+<tr><th>1</th><td>1</td><td>1</td><td>0</td></tr>
+<tr><th>2</th><td>0</td><td>0</td><td>1</td></tr>
+<tr><th>3</th><td>1</td><td>0</td><td>0</td></tr>
+</table>
+<figure>
+<svg width="260" height="150" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="13">
+<defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<circle cx="50" cy="110" r="16" fill="#eef2fb" stroke="#2f4b8f"/><text x="46" y="115">1</text>
+<circle cx="210" cy="110" r="16" fill="#eef2fb" stroke="#2f4b8f"/><text x="206" y="115">2</text>
+<circle cx="130" cy="30" r="16" fill="#eef2fb" stroke="#2f4b8f"/><text x="126" y="35">3</text>
+<line x1="66" y1="110" x2="192" y2="110" stroke="#333" marker-end="url(#ar1)"/>
+<line x1="200" y1="96" x2="145" y2="42" stroke="#333" marker-end="url(#ar1)"/>
+<line x1="118" y1="42" x2="62" y2="96" stroke="#333" marker-end="url(#ar1)"/>
+<path d="M38,122 C10,150 10,100 36,102" fill="none" stroke="#333" marker-end="url(#ar1)"/>
+</svg>
+<figcaption>Digraph of R; the loop at 1 shows (1,1).</figcaption>
+</figure>
+<p><b>Reading properties from the matrix:</b> reflexive &rArr; all diagonal entries 1; symmetric &rArr; M = M<sup>T</sup>; antisymmetric &rArr; m<sub>ij</sub> and m<sub>ji</sub> are never both 1 for i &ne; j.</p>
+
+<h3>Closures of relations</h3>
+<ul>
+<li><b>Reflexive closure:</b> smallest reflexive relation containing R = R &cup; {(a,a) : a &isin; A}.</li>
+<li><b>Symmetric closure:</b> R &cup; R<sup>−1</sup>, where R<sup>−1</sup> = {(b,a) : (a,b) &isin; R}.</li>
+<li><b>Transitive closure R<sup>*</sup>:</b> smallest transitive relation containing R. It contains (a,b) if there is any path from a to b in the digraph. Found by <b>Warshall's algorithm</b>.</li>
+</ul>
+
+<div class="qa">
+<h3>Q5. Explain Warshall's algorithm. Find the transitive closure of R = {(1,2), (2,3), (3,1)} on A = {1,2,3}. <span class="imp">★</span></h3>
+<p><b>Introduction:</b> Warshall's algorithm finds the transitive closure of a relation using its matrix. It is efficient (about n&sup3; steps) and is used for reachability in networks.</p>
+<p><b>Algorithm:</b> Start with W<sub>0</sub> = M<sub>R</sub>. For k = 1 to n, build W<sub>k</sub> from W<sub>k−1</sub>:</p>
+<p class="formula">w<sub>ij</sub><sup>(k)</sup> = w<sub>ij</sub><sup>(k−1)</sup> OR ( w<sub>ik</sub><sup>(k−1)</sup> AND w<sub>kj</sub><sup>(k−1)</sup> )</p>
+<p><b>Shortcut used in exams:</b> in step k, look at column k (rows i having 1) and row k (columns j having 1). Put 1 at every position (i, j).</p>
+<pre>
+for k = 1 to n
+   for i = 1 to n
+      for j = 1 to n
+         W[i][j] = W[i][j] OR (W[i][k] AND W[k][j])
+</pre>
+<p><b>Solution:</b></p>
+<table>
+<tr><th>Step</th><th>Column k has 1 in rows</th><th>Row k has 1 in columns</th><th>New 1s added</th><th>Matrix (rows)</th></tr>
+<tr><td>W<sub>0</sub></td><td>–</td><td>–</td><td>–</td><td>010 / 001 / 100</td></tr>
+<tr><td>k=1</td><td>3</td><td>2</td><td>(3,2)</td><td>010 / 001 / 110</td></tr>
+<tr><td>k=2</td><td>1, 3</td><td>3</td><td>(1,3), (3,3)</td><td>011 / 001 / 111</td></tr>
+<tr><td>k=3</td><td>1, 2, 3</td><td>1, 2, 3</td><td>(1,1), (2,1), (2,2)</td><td>111 / 111 / 111</td></tr>
+</table>
+<p><b>Answer:</b> R<sup>*</sup> = A &times; A = all 9 ordered pairs. This makes sense: 1&rarr;2&rarr;3&rarr;1 is a cycle, so each element can reach every element.</p>
+<p><b>Conclusion:</b> Warshall's algorithm turns the "keep adding missing pairs" idea into a fixed, step-by-step matrix method.</p>
+</div>
+
+<h3>Functions</h3>
+<ul>
+<li><b>One-one (injective):</b> different inputs give different outputs: f(a) = f(b) &rArr; a = b.</li>
+<li><b>Onto (surjective):</b> every element of the co-domain is an output: for every y &isin; B there is x &isin; A with f(x) = y (range = co-domain).</li>
+<li><b>Bijective:</b> both one-one and onto. Only bijections have an inverse.</li>
+<li><b>Inverse f<sup>−1</sup>:</b> f<sup>−1</sup>(y) = x iff f(x) = y.</li>
+<li><b>Composition (g o f)(x) = g(f(x)):</b> first apply f, then g. Needs f : A &rarr; B and g : B &rarr; C. In general g o f &ne; f o g.</li>
+</ul>
+<p><b>Useful functions for computer science</b></p>
+<table>
+<tr><th>Function</th><th>Meaning</th><th>Examples / use</th></tr>
+<tr><td>Floor &lfloor;x&rfloor;</td><td>greatest integer &le; x</td><td>&lfloor;3.7&rfloor; = 3, &lfloor;−3.7&rfloor; = −4. Integer division in C.</td></tr>
+<tr><td>Ceiling &lceil;x&rceil;</td><td>smallest integer &ge; x</td><td>&lceil;3.2&rceil; = 4, &lceil;−3.2&rceil; = −3. Bytes needed: &lceil;bits/8&rceil;.</td></tr>
+<tr><td>Exponential a<sup>x</sup></td><td>grows very fast</td><td>2<sup>n</sup> subsets, 2<sup>n</sup> − 1 moves in Tower of Hanoi.</td></tr>
+<tr><td>Logarithm log<sub>a</sub>x</td><td>inverse of a<sup>x</sup>: log<sub>a</sub>x = y &hArr; a<sup>y</sup> = x</td><td>Binary search takes about log<sub>2</sub>n steps; n needs &lfloor;log<sub>2</sub>n&rfloor;+1 bits.</td></tr>
+<tr><td>Polynomial</td><td>a<sub>n</sub>x<sup>n</sup> + … + a<sub>1</sub>x + a<sub>0</sub></td><td>Running time of loops: n, n&sup2;, n&sup3;.</td></tr>
+</table>
+
+<div class="qa">
+<h3>Q6. Define one-one and onto functions. Prove that f : R &rarr; R, f(x) = 3x&sup3; + 5 is a bijection. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Definitions:</b> f is <b>one-one</b> if f(a) = f(b) &rArr; a = b. f is <b>onto</b> if every y in the co-domain has some x with f(x) = y. A function that is both is a <b>bijection</b>.</p>
+<p><b>One-one:</b> Let f(a) = f(b). Then 3a&sup3; + 5 = 3b&sup3; + 5 &rArr; a&sup3; = b&sup3; &rArr; a = b (a real number has only one real cube root). So f is one-one.</p>
+<p><b>Onto:</b> Take any y &isin; R. We need x with 3x&sup3; + 5 = y. Solving, x&sup3; = (y − 5)/3, so x = &#8731;((y − 5)/3), which is a real number for every real y. Check: f(x) = 3&middot;(y − 5)/3 + 5 = y ✔. So f is onto.</p>
+<p><b>Conclusion:</b> f is one-one and onto, hence a bijection, and f<sup>−1</sup>(y) = &#8731;((y − 5)/3).</p>
+</div>
+
+<div class="qa">
+<h3>Q7. Define composition of functions. If f : A &rarr; B, g : B &rarr; C and h : C &rarr; D, prove that h o (g o f) = (h o g) o f. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Definition:</b> If f : A &rarr; B and g : B &rarr; C, the composition g o f : A &rarr; C is defined by (g o f)(x) = g(f(x)).</p>
+<p><b>Proof:</b> Both sides are functions from A to D (same domain and co-domain). Take any x &isin; A.</p>
+<p class="formula">[h o (g o f)](x) = h( (g o f)(x) ) = h( g( f(x) ) )</p>
+<p class="formula">[(h o g) o f](x) = (h o g)( f(x) ) = h( g( f(x) ) )</p>
+<p>Both give h(g(f(x))) for every x &isin; A. Two functions with the same domain that give the same value at every point are equal. Hence h o (g o f) = (h o g) o f. &#8718;</p>
+<p><b>Example:</b> f(x) = x + 1, g(x) = 2x, h(x) = x&sup2;. Then h(g(f(x))) = (2(x + 1))&sup2; = 4(x + 1)&sup2; on both sides.</p>
+<p><b>Note:</b> composition is associative but <b>not commutative</b>: here g(f(x)) = 2x + 2 but f(g(x)) = 2x + 1.</p>
+<p><b>Conclusion:</b> Because composition is associative, we can write h o g o f without brackets.</p>
+</div>
+
+<div class="qa">
+<h3>Q8. If f(x) = 2x + 3 and g(x) = x&sup2;, find f o g, g o f and f<sup>−1</sup>.</h3>
+<p>(f o g)(x) = f(x&sup2;) = 2x&sup2; + 3. (g o f)(x) = g(2x + 3) = (2x + 3)&sup2; = 4x&sup2; + 12x + 9. So f o g &ne; g o f.</p>
+<p>Inverse: y = 2x + 3 &rArr; x = (y − 3)/2, so f<sup>−1</sup>(x) = (x − 3)/2.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Short note: Floor and ceiling functions.</h3>
+<p>The <b>floor</b> of x, &lfloor;x&rfloor;, is the largest integer not greater than x. The <b>ceiling</b>, &lceil;x&rceil;, is the smallest integer not less than x. Examples: &lfloor;2.5&rfloor;=2, &lceil;2.5&rceil;=3, &lfloor;5&rfloor;=&lceil;5&rceil;=5, &lfloor;−1.2&rfloor;=−2. Properties: &lfloor;x&rfloor; &le; x &lt; &lfloor;x&rfloor;+1; &lceil;−x&rceil; = −&lfloor;x&rfloor;; &lfloor;x + n&rfloor; = &lfloor;x&rfloor; + n for integer n. <b>Use:</b> 100 records with 8 per page need &lceil;100/8&rceil; = 13 pages; the middle index in binary search is &lfloor;(low+high)/2&rfloor;.</p>
+</div>
+
+<!-- ============================ UNIT II ============================ -->
+<h2>Unit II – Counting and Recurrence Relation</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Sum rule:</b> if a task can be done in m ways <i>or</i> in n other ways (not both), total ways = m + n.</li>
+<li><b>Product rule:</b> if a task has two steps, first in m ways <i>and then</i> second in n ways, total ways = m &times; n.</li>
+<li><b>Factorial:</b> n! = n &times; (n−1) &times; … &times; 2 &times; 1, and 0! = 1.</li>
+<li><b>Permutation:</b> an <i>arrangement</i> (order matters). <b>Combination:</b> a <i>selection</i> (order does not matter).</li>
+<li><b>Recurrence relation:</b> an equation that defines each term of a sequence using earlier terms, e.g. a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub>. The starting values (like a<sub>0</sub>, a<sub>1</sub>) are the <b>initial conditions</b>.</li>
+</ul>
+<span class="formula">P(n, r) = <sup>n</sup>P<sub>r</sub> = n! / (n − r)! &nbsp;&nbsp;&nbsp; C(n, r) = <sup>n</sup>C<sub>r</sub> = n! / ( r! (n − r)! ) &nbsp;&nbsp;&nbsp; C(n, r) = C(n, n − r)</span>
+<span class="formula">Pascal's identity: C(n, r) = C(n−1, r−1) + C(n−1, r)</span>
+
+<div class="qa">
+<h3>Q1. Define permutation and combination. How many 3-digit numbers can be formed using the digits 1 to 9 if no digit is repeated? <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> Counting methods let us find the number of possibilities without listing them.</p>
+<p><b>Permutation:</b> an ordered arrangement of r objects chosen from n distinct objects; number = <sup>n</sup>P<sub>r</sub> = n!/(n − r)!. Example: arranging A, B, C in a row: 3! = 6 ways (ABC, ACB, BAC, BCA, CAB, CBA).</p>
+<p><b>Combination:</b> a selection of r objects from n where order does not matter; number = <sup>n</sup>C<sub>r</sub> = n!/(r!(n − r)!). Example: choosing 2 from {A, B, C}: AB, AC, BC = 3 ways.</p>
+<p><b>Solution:</b> A 3-digit number is an <i>arrangement</i> (123 &ne; 321), so we use permutation. Digits available = 9 (1 to 9, so no zero problem).</p>
+<p class="formula"><sup>9</sup>P<sub>3</sub> = 9!/6! = 9 &times; 8 &times; 7 = 504</p>
+<p>(Hundreds place: 9 choices, tens: 8 left, units: 7 left.)</p>
+<p><b>Answer:</b> 504 three-digit numbers.</p>
+<p><b>Conclusion:</b> Use permutation when order matters, combination when only the group matters; <sup>n</sup>P<sub>r</sub> = r! &times; <sup>n</sup>C<sub>r</sub>.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Solved counting problems (practice set)</h3>
+<ol>
+<li><b>A committee of 3 is chosen from 7 men and 5 women. In how many ways if it must have 2 men and 1 woman?</b> C(7,2) &times; C(5,1) = 21 &times; 5 = <b>105</b>.</li>
+<li><b>How many arrangements of the letters of "COMPUTER"?</b> 8 distinct letters &rArr; 8! = <b>40320</b>.</li>
+<li><b>Arrangements of "BANANA"?</b> 6 letters with A three times, N twice: 6!/(3! 2!) = 720/12 = <b>60</b>.</li>
+<li><b>How many 8-bit binary strings?</b> Each bit 2 choices: 2<sup>8</sup> = <b>256</b>. Strings with exactly three 1s: C(8,3) = <b>56</b>.</li>
+<li><b>How many 4-digit numbers using 0–9, no repetition?</b> First digit can't be 0: 9 &times; 9 &times; 8 &times; 7 = <b>4536</b>.</li>
+<li><b>Passwords of 2 letters (A–Z) followed by 3 digits?</b> 26 &times; 26 &times; 10 &times; 10 &times; 10 = <b>676000</b> (product rule).</li>
+</ol>
+</div>
+
+<div class="qa">
+<h3>Q3. State and explain the pigeonhole principle with examples. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Statement:</b> If n + 1 (or more) pigeons are placed into n pigeonholes, then at least one pigeonhole contains two or more pigeons.</p>
+<p><b>Generalised form:</b> If N objects are put into k boxes, then at least one box contains at least &lceil;N/k&rceil; objects.</p>
+<p><b>Proof (by contradiction):</b> Suppose every hole has at most one pigeon. Then the total number of pigeons is at most n, which contradicts n + 1 pigeons. &#8718;</p>
+<p><b>Examples:</b></p>
+<ul>
+<li>Among any 13 people, at least two are born in the same month (13 people, 12 months).</li>
+<li>Among 100 people, at least &lceil;100/12&rceil; = 9 are born in the same month.</li>
+<li>In any group of 367 people, two share a birthday (366 possible days).</li>
+<li>If 5 numbers are chosen from {1, …, 8}, two of them add up to 9. Pairs (1,8), (2,7), (3,6), (4,5) are 4 holes; 5 numbers &rArr; two fall in the same pair.</li>
+<li><b>Computer use:</b> a hash table with 100 slots storing 101 keys must have a collision.</li>
+</ul>
+<p><b>Conclusion:</b> The principle is simple but proves that something must exist without finding it.</p>
+</div>
+
+<h3>Binomial theorem</h3>
+<span class="formula">(x + y)<sup>n</sup> = &Sigma;<sub>r=0</sub><sup>n</sup> C(n, r) x<sup>n−r</sup> y<sup>r</sup> = C(n,0)x<sup>n</sup> + C(n,1)x<sup>n−1</sup>y + … + C(n,n)y<sup>n</sup></span>
+<p>General term: T<sub>r+1</sub> = C(n, r) x<sup>n−r</sup> y<sup>r</sup>. The numbers C(n, r) are called <b>binomial coefficients</b>; they form Pascal's triangle:</p>
+<pre>
+n=0:            1
+n=1:          1   1
+n=2:        1   2   1
+n=3:      1   3   3   1
+n=4:    1   4   6   4   1
+n=5:  1   5  10  10   5   1
+</pre>
+<p>Properties: sum of coefficients C(n,0) + … + C(n,n) = 2<sup>n</sup> (put x = y = 1). Alternate sum C(n,0) − C(n,1) + C(n,2) − … = 0 (put x = 1, y = −1). There are n + 1 terms.</p>
+
+<div class="qa">
+<h3>Q4. State the binomial theorem. Expand (1 − 2x)<sup>5</sup>. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Statement:</b> For any positive integer n, (a + b)<sup>n</sup> = &Sigma;<sub>r=0</sub><sup>n</sup> <sup>n</sup>C<sub>r</sub> a<sup>n−r</sup> b<sup>r</sup>.</p>
+<p><b>Solution:</b> Here a = 1, b = −2x, n = 5. Coefficients: 1, 5, 10, 10, 5, 1.</p>
+<table>
+<tr><th>r</th><th><sup>5</sup>C<sub>r</sub></th><th>(−2x)<sup>r</sup></th><th>Term</th></tr>
+<tr><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>5</td><td>−2x</td><td>−10x</td></tr>
+<tr><td>2</td><td>10</td><td>4x&sup2;</td><td>40x&sup2;</td></tr>
+<tr><td>3</td><td>10</td><td>−8x&sup3;</td><td>−80x&sup3;</td></tr>
+<tr><td>4</td><td>5</td><td>16x<sup>4</sup></td><td>80x<sup>4</sup></td></tr>
+<tr><td>5</td><td>1</td><td>−32x<sup>5</sup></td><td>−32x<sup>5</sup></td></tr>
+</table>
+<p class="formula">(1 − 2x)<sup>5</sup> = 1 − 10x + 40x&sup2; − 80x&sup3; + 80x<sup>4</sup> − 32x<sup>5</sup></p>
+<p><b>Check:</b> put x = 1: left side (−1)<sup>5</sup> = −1; right side 1 − 10 + 40 − 80 + 80 − 32 = −1 ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q5. Find the coefficient of x<sup>4</sup> in (2 + x)<sup>7</sup> and the middle term of (x + 1/x)<sup>6</sup>.</h3>
+<p>(a) T<sub>r+1</sub> = <sup>7</sup>C<sub>r</sub> 2<sup>7−r</sup> x<sup>r</sup>. For x<sup>4</sup>, r = 4: <sup>7</sup>C<sub>4</sub> &times; 2<sup>3</sup> = 35 &times; 8 = <b>280</b>.</p>
+<p>(b) n = 6 is even, so there are 7 terms; the middle term is T<sub>4</sub> (r = 3): <sup>6</sup>C<sub>3</sub> x<sup>3</sup>(1/x)<sup>3</sup> = <b>20</b>.</p>
+</div>
+
+<h3>Recurrence relations</h3>
+<p>A recurrence relation writes a<sub>n</sub> in terms of earlier terms. It is how we describe <b>recursive algorithms</b> mathematically.</p>
+<ul>
+<li><b>Fibonacci numbers:</b> F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub>, F<sub>0</sub> = 0, F<sub>1</sub> = 1 &rArr; 0, 1, 1, 2, 3, 5, 8, 13, 21, … (Model: pairs of rabbits; each pair produces a new pair every month from its second month.)</li>
+<li><b>Tower of Hanoi:</b> H<sub>n</sub> = 2H<sub>n−1</sub> + 1, H<sub>1</sub> = 1. To move n discs: move n−1 discs to the spare peg (H<sub>n−1</sub> moves), move the biggest disc (1 move), move the n−1 discs on top of it (H<sub>n−1</sub> moves).</li>
+<li><b>Compound interest:</b> P<sub>n</sub> = 1.1 P<sub>n−1</sub> at 10% interest per year.</li>
+</ul>
+<p><b>Linear homogeneous recurrence with constant coefficients (order 2):</b> a<sub>n</sub> = c<sub>1</sub>a<sub>n−1</sub> + c<sub>2</sub>a<sub>n−2</sub>.</p>
+<h4>Characteristic root method (steps)</h4>
+<ol>
+<li>Put a<sub>n</sub> = r<sup>n</sup> and get the <b>characteristic equation</b> r&sup2; − c<sub>1</sub>r − c<sub>2</sub> = 0.</li>
+<li>Find the roots r<sub>1</sub>, r<sub>2</sub>.</li>
+<li>If roots are distinct: a<sub>n</sub> = A r<sub>1</sub><sup>n</sup> + B r<sub>2</sub><sup>n</sup>. If equal (r<sub>1</sub> = r<sub>2</sub> = r): a<sub>n</sub> = (A + Bn) r<sup>n</sup>.</li>
+<li>Use the initial conditions to find A and B.</li>
+<li>Check by computing a<sub>2</sub> both ways.</li>
+</ol>
+
+<div class="qa">
+<h3>Q6. Define recurrence relation and Fibonacci number. Solve a<sub>r</sub> = a<sub>r−1</sub> + 2a<sub>r−2</sub> with a<sub>0</sub> = 2, a<sub>1</sub> = 7. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> Many counting problems and recursive programs are described by recurrence relations.</p>
+<p><b>Recurrence relation:</b> an equation that gives the n-th term of a sequence in terms of one or more previous terms, together with initial conditions.</p>
+<p><b>Fibonacci numbers:</b> defined by F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub> with F<sub>0</sub> = 0, F<sub>1</sub> = 1; sequence 0, 1, 1, 2, 3, 5, 8, 13, …</p>
+<p><b>Solution:</b></p>
+<p>Step 1: Characteristic equation: r&sup2; = r + 2 &rArr; r&sup2; − r − 2 = 0.</p>
+<p>Step 2: (r − 2)(r + 1) = 0 &rArr; r = 2, r = −1 (distinct roots).</p>
+<p>Step 3: General solution a<sub>r</sub> = A&middot;2<sup>r</sup> + B&middot;(−1)<sup>r</sup>.</p>
+<p>Step 4: r = 0: A + B = 2. r = 1: 2A − B = 7. Adding: 3A = 9 &rArr; A = 3, B = −1.</p>
+<p class="formula">a<sub>r</sub> = 3&middot;2<sup>r</sup> − (−1)<sup>r</sup></p>
+<p><b>Check:</b> From the relation, a<sub>2</sub> = a<sub>1</sub> + 2a<sub>0</sub> = 7 + 4 = 11. From the formula, a<sub>2</sub> = 3&middot;4 − 1 = 11 ✔.</p>
+<p><b>Conclusion:</b> The characteristic-root method converts a recurrence into a closed formula, so any term can be found directly.</p>
+</div>
+
+<div class="qa">
+<h3>Q7. Solve a<sub>n</sub> = 5a<sub>n−1</sub> − 6a<sub>n−2</sub>, a<sub>0</sub> = 1, a<sub>1</sub> = 0.</h3>
+<p>Characteristic equation r&sup2; − 5r + 6 = 0 &rArr; (r − 2)(r − 3) = 0 &rArr; r = 2, 3.</p>
+<p>a<sub>n</sub> = A&middot;2<sup>n</sup> + B&middot;3<sup>n</sup>. A + B = 1; 2A + 3B = 0 &rArr; A = 3, B = −2.</p>
+<p class="formula">a<sub>n</sub> = 3&middot;2<sup>n</sup> − 2&middot;3<sup>n</sup></p>
+<p>Check: a<sub>2</sub> = 5(0) − 6(1) = −6; formula 12 − 18 = −6 ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q8. Solve a<sub>n</sub> = 6a<sub>n−1</sub> − 9a<sub>n−2</sub>, a<sub>0</sub> = 1, a<sub>1</sub> = 6 (repeated roots).</h3>
+<p>r&sup2; − 6r + 9 = 0 &rArr; (r − 3)&sup2; = 0 &rArr; r = 3, 3 (equal roots).</p>
+<p>a<sub>n</sub> = (A + Bn)3<sup>n</sup>. a<sub>0</sub>: A = 1. a<sub>1</sub>: (1 + B)&middot;3 = 6 &rArr; B = 1.</p>
+<p class="formula">a<sub>n</sub> = (1 + n)3<sup>n</sup></p>
+<p>Check: a<sub>2</sub> = 6&middot;6 − 9&middot;1 = 27; formula 3&middot;9 = 27 ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Write the recurrence for the Tower of Hanoi problem and solve it. <span class="imp">★</span></h3>
+<p><b>Problem:</b> Three pegs, n discs of different sizes on peg A (largest at bottom). Move all discs to peg C, one disc at a time, never placing a larger disc on a smaller one.</p>
+<p><b>Recurrence:</b> H<sub>n</sub> = 2H<sub>n−1</sub> + 1, H<sub>1</sub> = 1 (reason given above).</p>
+<p><b>Solution by iteration (back-substitution):</b></p>
+<p class="formula">H<sub>n</sub> = 2H<sub>n−1</sub> + 1 = 2(2H<sub>n−2</sub> + 1) + 1 = 2&sup2;H<sub>n−2</sub> + 2 + 1 = … = 2<sup>n−1</sup>H<sub>1</sub> + 2<sup>n−2</sup> + … + 2 + 1 = 2<sup>n</sup> − 1</p>
+<p>Values: H<sub>1</sub> = 1, H<sub>2</sub> = 3, H<sub>3</sub> = 7, H<sub>4</sub> = 15. With 64 discs, 2<sup>64</sup> − 1 moves are needed – practically impossible, showing how fast exponential functions grow.</p>
+</div>
+
+<div class="qa">
+<h3>Q10. Find the explicit formula (Binet's formula) for Fibonacci numbers.</h3>
+<p>F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub> &rArr; r&sup2; − r − 1 = 0 &rArr; r = (1 &plusmn; &radic;5)/2. Let &phi; = (1+&radic;5)/2, &psi; = (1−&radic;5)/2.</p>
+<p>F<sub>n</sub> = A&phi;<sup>n</sup> + B&psi;<sup>n</sup>. F<sub>0</sub> = 0 &rArr; A + B = 0. F<sub>1</sub> = 1 &rArr; A(&phi; − &psi;) = 1 &rArr; A&radic;5 = 1 &rArr; A = 1/&radic;5, B = −1/&radic;5.</p>
+<p class="formula">F<sub>n</sub> = (1/&radic;5) [ ((1+&radic;5)/2)<sup>n</sup> − ((1−&radic;5)/2)<sup>n</sup> ]</p>
+</div>
+
+<!-- ============================ UNIT III ============================ -->
+<h2>Unit III – Elementary Graph Theory</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Graph G = (V, E):</b> a set V of points called <b>vertices</b> (nodes) and a set E of lines called <b>edges</b>, each edge joining two vertices.</li>
+<li><b>Adjacent vertices:</b> two vertices joined by an edge. An edge is <b>incident</b> on its end vertices.</li>
+<li><b>Loop:</b> an edge from a vertex to itself. <b>Parallel (multiple) edges:</b> two or more edges between the same pair of vertices.</li>
+<li><b>Simple graph:</b> no loops and no parallel edges. <b>Multigraph:</b> parallel edges allowed.</li>
+<li><b>Degree deg(v):</b> number of edges at v (a loop counts 2). Degree 0 = <b>isolated</b> vertex; degree 1 = <b>pendant</b> vertex (leaf).</li>
+<li><b>Directed graph (digraph):</b> edges have directions (arrows). Each vertex has in-degree and out-degree.</li>
+<li><b>Weighted graph:</b> each edge carries a number (weight) like distance or cost – e.g. road map.</li>
+<li><b>Walk:</b> sequence of vertices joined by edges. <b>Path:</b> walk with no repeated vertex. <b>Cycle (circuit):</b> path that starts and ends at the same vertex (length &ge; 3 in a simple graph).</li>
+<li><b>Connected graph:</b> there is a path between every pair of vertices. Otherwise <b>disconnected</b>; its connected pieces are called <b>components</b>.</li>
+<li><b>Subgraph H of G:</b> V(H) &sube; V(G) and E(H) &sube; E(G).</li>
+<li><b>Complete graph K<sub>n</sub>:</b> simple graph where every pair of distinct vertices is joined; it has n(n−1)/2 edges.</li>
+<li><b>Regular graph:</b> all vertices have the same degree. <b>Bipartite graph:</b> V splits into two sets X, Y and every edge goes between X and Y. <b>K<sub>m,n</sub></b>: complete bipartite graph.</li>
+</ul>
+
+<figure>
+<svg width="560" height="150" viewBox="0 0 560 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#2f4b8f" stroke-width="1.5">
+<line x1="40" y1="30" x2="120" y2="30"/><line x1="120" y1="30" x2="120" y2="110"/><line x1="120" y1="110" x2="40" y2="110"/><line x1="40" y1="110" x2="40" y2="30"/><line x1="40" y1="30" x2="120" y2="110"/>
+<line x1="230" y1="20" x2="290" y2="60"/><line x1="290" y1="60" x2="268" y2="125"/><line x1="268" y1="125" x2="192" y2="125"/><line x1="192" y1="125" x2="170" y2="60"/><line x1="170" y1="60" x2="230" y2="20"/>
+<line x1="230" y1="20" x2="268" y2="125"/><line x1="230" y1="20" x2="192" y2="125"/><line x1="290" y1="60" x2="192" y2="125"/><line x1="290" y1="60" x2="170" y2="60"/><line x1="170" y1="60" x2="268" y2="125"/>
+<line x1="390" y1="30" x2="360" y2="75"/><line x1="390" y1="30" x2="420" y2="75"/><line x1="360" y1="75" x2="340" y2="120"/><line x1="360" y1="75" x2="380" y2="120"/><line x1="420" y1="75" x2="440" y2="120"/>
+</g>
+<g fill="#12213f"><circle cx="40" cy="30" r="5"/><circle cx="120" cy="30" r="5"/><circle cx="120" cy="110" r="5"/><circle cx="40" cy="110" r="5"/>
+<circle cx="230" cy="20" r="5"/><circle cx="290" cy="60" r="5"/><circle cx="268" cy="125" r="5"/><circle cx="192" cy="125" r="5"/><circle cx="170" cy="60" r="5"/>
+<circle cx="390" cy="30" r="5"/><circle cx="360" cy="75" r="5"/><circle cx="420" cy="75" r="5"/><circle cx="340" cy="120" r="5"/><circle cx="380" cy="120" r="5"/><circle cx="440" cy="120" r="5"/></g>
+<text x="25" y="140">Simple graph (has cycles)</text><text x="185" y="145">Complete graph K5</text><text x="350" y="145">Tree (no cycle)</text>
+<text x="465" y="60">6 vertices</text><text x="465" y="76">5 edges</text><text x="465" y="92">= n − 1</text>
+</svg>
+<figcaption>Examples of graphs.</figcaption>
+</figure>
+
+<div class="qa">
+<h3>Q1. State and prove the Handshaking theorem. Show that the number of odd-degree vertices is even. <span class="imp">★</span></h3>
+<p><b>Statement:</b> In any graph G = (V, E), the sum of the degrees of all vertices equals twice the number of edges:</p>
+<p class="formula">&Sigma;<sub>v&isin;V</sub> deg(v) = 2|E|</p>
+<p><b>Proof:</b> Each edge has two ends. While adding degrees, every edge is counted once at each end, i.e. twice. (A loop adds 2 to its vertex.) Hence the total is 2|E|. &#8718;</p>
+<p><b>Corollary:</b> Split the sum into even-degree and odd-degree vertices: &Sigma;deg(even) + &Sigma;deg(odd) = 2|E|. The first sum and 2|E| are even, so &Sigma;deg(odd) is even. A sum of odd numbers is even only if the count of terms is even. So the number of odd-degree vertices is even.</p>
+<p><b>Example:</b> A graph with degrees 3, 3, 2, 2 has 10/2 = 5 edges. A graph with degrees 3, 2, 2 is impossible (sum 7 is odd).</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Show that the maximum number of edges in a simple graph with n vertices is n(n − 1)/2. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> A simple graph has no loops and no parallel edges, so between any two distinct vertices there is at most one edge.</p>
+<p><b>Proof (counting method):</b> Every edge corresponds to a different unordered pair of distinct vertices. The number of such pairs from n vertices is</p>
+<p class="formula">C(n, 2) = n! / (2!(n − 2)!) = n(n − 1)/2</p>
+<p>So the edges cannot be more than n(n − 1)/2, and the complete graph K<sub>n</sub> has exactly this many.</p>
+<p><b>Proof (degree method):</b> In a simple graph a vertex can be joined to at most the other n − 1 vertices, so deg(v) &le; n − 1. By the handshaking theorem 2|E| = &Sigma;deg(v) &le; n(n − 1), so |E| &le; n(n − 1)/2. &#8718;</p>
+<p><b>Example:</b> n = 5 &rArr; at most 5&middot;4/2 = 10 edges (K<sub>5</sub> in the figure above has 10 edges).</p>
+<p><b>Conclusion:</b> The maximum is reached only by the complete graph K<sub>n</sub>.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. Define a graph and describe the representation of graphs. What is the minimum number of edges required for a simple graph with n vertices to be connected? <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Definition:</b> A graph G = (V, E) consists of a non-empty set V of vertices and a set E of edges, where each edge joins a pair of vertices.</p>
+<p><b>Representation of graphs (how a computer stores a graph):</b></p>
+<figure>
+<svg width="200" height="120" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="13">
+<g stroke="#2f4b8f" stroke-width="1.5"><line x1="40" y1="25" x2="160" y2="25"/><line x1="40" y1="25" x2="40" y2="95"/><line x1="160" y1="25" x2="40" y2="95"/><line x1="160" y1="25" x2="160" y2="95"/></g>
+<g fill="#eef2fb" stroke="#2f4b8f"><circle cx="40" cy="25" r="12"/><circle cx="160" cy="25" r="12"/><circle cx="40" cy="95" r="12"/><circle cx="160" cy="95" r="12"/></g>
+<text x="36" y="30">a</text><text x="155" y="30">b</text><text x="36" y="100">c</text><text x="155" y="100">d</text>
+<text x="95" y="18">e1</text><text x="15" y="65">e2</text><text x="95" y="68">e3</text><text x="166" y="65">e4</text>
+</svg>
+<figcaption>Graph used for representation: edges ab, ac, bc, bd.</figcaption>
+</figure>
+<p><b>(i) Adjacency matrix:</b> n &times; n matrix A with a<sub>ij</sub> = 1 if v<sub>i</sub> and v<sub>j</sub> are adjacent, else 0. Symmetric for undirected graphs; row sum = degree.</p>
+<table style="width:auto"><tr><th></th><th>a</th><th>b</th><th>c</th><th>d</th></tr>
+<tr><th>a</th><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th>b</th><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th>c</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th>d</th><td>0</td><td>1</td><td>0</td><td>0</td></tr></table>
+<p><b>(ii) Incidence matrix:</b> n &times; m matrix (vertices &times; edges) with entry 1 if the vertex is an end of the edge. Each column has exactly two 1s.</p>
+<table style="width:auto"><tr><th></th><th>e1</th><th>e2</th><th>e3</th><th>e4</th></tr>
+<tr><th>a</th><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th>b</th><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><th>c</th><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th>d</th><td>0</td><td>0</td><td>0</td><td>1</td></tr></table>
+<p><b>(iii) Adjacency list:</b> for each vertex, a list of its neighbours: a &rarr; b, c; b &rarr; a, c, d; c &rarr; a, b; d &rarr; b. This saves memory for graphs with few edges.</p>
+<p><b>Minimum edges for connectivity:</b> A connected graph on n vertices needs at least <b>n − 1</b> edges. Reason: start with n isolated vertices (n components). Each new edge can join at most two components, reducing the number of components by at most 1. To reach 1 component we need at least n − 1 edges. A tree (e.g. a path a–b–c–d) achieves exactly n − 1 edges.</p>
+<p><i>(Extra fact sometimes asked: a simple graph with n vertices and more than (n − 1)(n − 2)/2 edges is always connected.)</i></p>
+<p><b>Conclusion:</b> Matrices are easy for computation; lists save space. n − 1 edges is the minimum for a connected graph.</p>
+</div>
+
+<h3>Euler and Hamiltonian graphs</h3>
+<ul>
+<li><b>Euler path:</b> a walk that uses <i>every edge exactly once</i>. <b>Euler circuit:</b> an Euler path that starts and ends at the same vertex. A graph with an Euler circuit is an <b>Eulerian graph</b>.</li>
+<li><b>Euler's theorem:</b> A connected graph has an Euler circuit if and only if every vertex has even degree. It has an Euler path (not circuit) if and only if it has exactly two odd-degree vertices; the path starts at one and ends at the other.</li>
+<li><b>Hamiltonian path:</b> a path that visits <i>every vertex exactly once</i>. <b>Hamiltonian circuit:</b> such a path that returns to the start. A graph with a Hamiltonian circuit is <b>Hamiltonian</b>.</li>
+<li>No simple rule decides Hamiltonian graphs. A sufficient condition is <b>Dirac's theorem</b>: a simple graph with n &ge; 3 vertices in which every vertex has degree &ge; n/2 is Hamiltonian.</li>
+</ul>
+
+<div class="qa">
+<h3>Q4. Write short notes on Eulerian and Hamiltonian graphs. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> Both ideas are about "travelling" through a graph. Euler studied the famous Königsberg bridge problem (1736): can one walk across all seven bridges exactly once? He proved it is impossible because all four land areas had odd degree – this was the beginning of graph theory.</p>
+<p><b>Eulerian graph:</b> contains a closed walk using every edge exactly once. Condition: connected and all degrees even. Example: a cycle C<sub>4</sub> (square) – degrees all 2.</p>
+<p><b>Hamiltonian graph:</b> contains a cycle passing through every vertex exactly once. Example: K<sub>n</sub> for n &ge; 3; any cycle C<sub>n</sub>.</p>
+<figure>
+<svg width="460" height="130" viewBox="0 0 460 130" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#2f4b8f" stroke-width="1.5"><line x1="40" y1="30" x2="140" y2="30"/><line x1="140" y1="30" x2="140" y2="100"/><line x1="140" y1="100" x2="40" y2="100"/><line x1="40" y1="100" x2="40" y2="30"/></g>
+<g stroke="#2f4b8f" stroke-width="1.5"><line x1="270" y1="30" x2="370" y2="30"/><line x1="370" y1="30" x2="370" y2="100"/><line x1="370" y1="100" x2="270" y2="100"/><line x1="270" y1="100" x2="270" y2="30"/><line x1="270" y1="30" x2="370" y2="100"/></g>
+<g fill="#12213f"><circle cx="40" cy="30" r="5"/><circle cx="140" cy="30" r="5"/><circle cx="140" cy="100" r="5"/><circle cx="40" cy="100" r="5"/><circle cx="270" cy="30" r="5"/><circle cx="370" cy="30" r="5"/><circle cx="370" cy="100" r="5"/><circle cx="270" cy="100" r="5"/></g>
+<text x="20" y="122">C4: Eulerian and Hamiltonian</text><text x="235" y="122">Square + diagonal: Hamiltonian;</text><text x="235" y="20">only Euler path (2 odd vertices)</text>
+</svg>
+<figcaption>Comparing Euler and Hamilton properties.</figcaption>
+</figure>
+<table>
+<tr><th>Point</th><th>Eulerian</th><th>Hamiltonian</th></tr>
+<tr><td>Covers</td><td>every <b>edge</b> once</td><td>every <b>vertex</b> once</td></tr>
+<tr><td>Test</td><td>easy: all degrees even (connected)</td><td>hard: no simple test (NP-complete)</td></tr>
+<tr><td>Application</td><td>postman route, road inspection</td><td>travelling salesman, delivery routes</td></tr>
+</table>
+<p><b>Conclusion:</b> A graph may be Eulerian but not Hamiltonian, Hamiltonian but not Eulerian, both, or neither.</p>
+</div>
+
+<h3>Trees</h3>
+<ul>
+<li><b>Tree:</b> a connected graph with no cycles. <b>Forest:</b> a graph with no cycles (each component is a tree).</li>
+<li><b>Leaf:</b> a vertex of degree 1. <b>Rooted tree:</b> one vertex is chosen as the root; others are arranged in levels (parent, child, sibling).</li>
+<li><b>Properties of a tree with n vertices:</b> (1) it has exactly n − 1 edges; (2) there is exactly one path between any two vertices; (3) removing any edge disconnects it; (4) adding any edge creates exactly one cycle; (5) if n &ge; 2 it has at least two leaves.</li>
+<li><b>Spanning tree of G:</b> a subgraph that is a tree and contains <i>all</i> vertices of G. Every connected graph has at least one spanning tree. A <b>minimum spanning tree</b> (in a weighted graph) has the least total weight – found by Kruskal's or Prim's algorithm.</li>
+</ul>
+
+<div class="qa">
+<h3>Q5. Define a tree. Prove that a tree with more than one vertex has at least two leaves (pendant vertices). <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Definition:</b> A tree is a connected, acyclic (cycle-free) graph. A leaf is a vertex of degree 1.</p>
+<p><b>Proof 1 (longest path):</b> Let T have n &ge; 2 vertices. Since T is connected and has an edge, take a longest path P = v<sub>1</sub> v<sub>2</sub> … v<sub>k</sub> (k &ge; 2). Suppose v<sub>1</sub> had another neighbour w besides v<sub>2</sub>. If w is on P, the edge v<sub>1</sub>w closes a cycle – impossible in a tree. If w is not on P, then w v<sub>1</sub> … v<sub>k</sub> is a longer path – contradicts "longest". So deg(v<sub>1</sub>) = 1. In the same way deg(v<sub>k</sub>) = 1. Hence T has at least two leaves v<sub>1</sub> and v<sub>k</sub>. &#8718;</p>
+<p><b>Proof 2 (degree sum):</b> A tree with n vertices has n − 1 edges, so &Sigma;deg = 2(n − 1) = 2n − 2. Every vertex has degree &ge; 1 (connected, n &ge; 2). If at most one vertex had degree 1, the others would have degree &ge; 2 and &Sigma;deg &ge; 1 + 2(n − 1) = 2n − 1 &gt; 2n − 2, a contradiction. So at least two leaves exist. &#8718;</p>
+<p><b>Conclusion:</b> Every non-trivial tree has at least two leaves; a path graph has exactly two.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. Prove that a tree with n vertices has n − 1 edges.</h3>
+<p><b>Proof by induction on n.</b> Base: n = 1, a single vertex, 0 edges ✔. Assume every tree with k vertices has k − 1 edges. Let T have k + 1 vertices. By Q5 T has a leaf v. Removing v and its one edge leaves a tree T&prime; (still connected and acyclic) with k vertices, which has k − 1 edges by assumption. So T has (k − 1) + 1 = k edges ✔. &#8718;</p>
+</div>
+
+<div class="qa">
+<h3>Q7. Short note: Spanning tree (with example). <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p>A spanning tree of a connected graph G is a subgraph that (i) includes every vertex of G, (ii) is connected, and (iii) has no cycles. If G has n vertices, every spanning tree has n − 1 edges. It is obtained by deleting edges that make cycles, one by one, until no cycle remains.</p>
+<figure>
+<svg width="420" height="120" viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#2f4b8f" stroke-width="1.5"><line x1="30" y1="20" x2="130" y2="20"/><line x1="130" y1="20" x2="130" y2="90"/><line x1="130" y1="90" x2="30" y2="90"/><line x1="30" y1="90" x2="30" y2="20"/><line x1="30" y1="20" x2="130" y2="90"/></g>
+<g stroke="#c0392b" stroke-width="2.5"><line x1="250" y1="20" x2="350" y2="20"/><line x1="350" y1="20" x2="350" y2="90"/><line x1="250" y1="90" x2="250" y2="20"/></g>
+<g stroke="#bbb" stroke-dasharray="4"><line x1="350" y1="90" x2="250" y2="90"/><line x1="250" y1="20" x2="350" y2="90"/></g>
+<g fill="#12213f"><circle cx="30" cy="20" r="5"/><circle cx="130" cy="20" r="5"/><circle cx="130" cy="90" r="5"/><circle cx="30" cy="90" r="5"/><circle cx="250" cy="20" r="5"/><circle cx="350" cy="20" r="5"/><circle cx="350" cy="90" r="5"/><circle cx="250" cy="90" r="5"/></g>
+<text x="35" y="112">Graph G (4 vertices, 5 edges)</text><text x="230" y="112">A spanning tree (3 edges, red)</text>
+</svg>
+<figcaption>Removing 2 edges breaks both cycles and leaves a spanning tree.</figcaption>
+</figure>
+<p><b>Uses:</b> designing a network (cables/roads) connecting all places with minimum cost, avoiding loops in computer networks (Spanning Tree Protocol), and BFS/DFS search trees. Cayley's formula: K<sub>n</sub> has n<sup>n−2</sup> different spanning trees.</p>
+</div>
+
+<h3>Planar graphs</h3>
+<ul>
+<li>A graph is <b>planar</b> if it can be drawn on paper with no two edges crossing (except at vertices). Such a drawing divides the plane into <b>regions (faces)</b>, including the outer unbounded region.</li>
+<li><b>Euler's formula:</b> for a connected planar graph, <b>v − e + f = 2</b> (v vertices, e edges, f faces).</li>
+<li>For a connected simple planar graph with v &ge; 3: <b>e &le; 3v − 6</b>.</li>
+<li><b>K<sub>5</sub></b> and <b>K<sub>3,3</sub></b> are non-planar (Kuratowski). K<sub>4</sub> is planar.</li>
+</ul>
+
+<div class="qa">
+<h3>Q8. Define planar graph. State Euler's formula and show K<sub>5</sub> is not planar.</h3>
+<p><b>Definition and formula:</b> see above. Example: K<sub>4</sub> drawn as a triangle with a centre vertex has v = 4, e = 6, f = 4 (3 inner + 1 outer): 4 − 6 + 4 = 2 ✔.</p>
+<p><b>K<sub>5</sub> is non-planar:</b> v = 5, e = 10. If it were planar, e &le; 3v − 6 = 9. But e = 10 &gt; 9. Contradiction, so K<sub>5</sub> is not planar.</p>
+<p><b>Use:</b> designing circuit boards (wires should not cross) and maps.</p>
+</div>
+
+<!-- ============================ UNIT IV ============================ -->
+<h2>Unit IV – Matrix Algebra</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Matrix:</b> a rectangular arrangement of numbers in rows and columns. A matrix with m rows and n columns has <b>order</b> m &times; n. Element in row i, column j is a<sub>ij</sub>.</li>
+<li><b>Determinant |A|:</b> a single number calculated from a square matrix. If |A| = 0 the matrix is <b>singular</b> (no inverse); otherwise <b>non-singular</b>.</li>
+<li><b>Transpose A<sup>T</sup>:</b> rows become columns.</li>
+<li><b>Minor M<sub>ij</sub>:</b> determinant left after deleting row i and column j. <b>Cofactor</b> C<sub>ij</sub> = (−1)<sup>i+j</sup>M<sub>ij</sub>. <b>Adjoint</b> adj A = transpose of the cofactor matrix.</li>
+<li><b>Rank:</b> the largest order of a non-zero minor = number of non-zero rows in echelon form.</li>
+</ul>
+
+<div class="qa">
+<h3>Q1. Define different types of matrices with examples and discuss various operations on matrices. <span class="imp">★</span> <span class="tag">2024-25 old</span></h3>
+<p><b>Introduction:</b> Matrices store data in table form. Computers use them for images, graphics, networks and solving equations.</p>
+<table>
+<tr><th>Type</th><th>Definition</th><th>Example</th></tr>
+<tr><td>Row matrix</td><td>only one row (1 &times; n)</td><td>[1 2 3]</td></tr>
+<tr><td>Column matrix</td><td>only one column (m &times; 1)</td><td>[1; 2; 3]</td></tr>
+<tr><td>Square matrix</td><td>rows = columns</td><td>[[1,2],[3,4]]</td></tr>
+<tr><td>Zero (null) matrix</td><td>all elements 0</td><td>[[0,0],[0,0]]</td></tr>
+<tr><td>Diagonal matrix</td><td>square; all non-diagonal elements 0</td><td>[[2,0],[0,5]]</td></tr>
+<tr><td>Scalar matrix</td><td>diagonal with all diagonal elements equal</td><td>[[3,0],[0,3]]</td></tr>
+<tr><td>Identity (unit) I</td><td>diagonal with all diagonal elements 1</td><td>[[1,0],[0,1]]</td></tr>
+<tr><td>Upper triangular</td><td>all elements below the diagonal are 0</td><td>[[1,2],[0,3]]</td></tr>
+<tr><td>Lower triangular</td><td>all elements above the diagonal are 0</td><td>[[1,0],[4,3]]</td></tr>
+<tr><td>Symmetric</td><td>A<sup>T</sup> = A (a<sub>ij</sub> = a<sub>ji</sub>)</td><td>[[1,7],[7,2]]</td></tr>
+<tr><td>Skew-symmetric</td><td>A<sup>T</sup> = −A (diagonal must be 0)</td><td>[[0,3],[−3,0]]</td></tr>
+<tr><td>Orthogonal</td><td>A A<sup>T</sup> = A<sup>T</sup>A = I (so A<sup>−1</sup> = A<sup>T</sup>)</td><td>[[cos&theta;, −sin&theta;],[sin&theta;, cos&theta;]]</td></tr>
+<tr><td>Singular / non-singular</td><td>|A| = 0 / |A| &ne; 0</td><td>[[1,2],[2,4]] is singular</td></tr>
+</table>
+<p>(Notation: [[a,b],[c,d]] means first row a b, second row c d.)</p>
+<p><b>Operations:</b></p>
+<ul>
+<li><b>Addition/subtraction:</b> only for matrices of the same order; add/subtract corresponding elements. Commutative (A + B = B + A) and associative.</li>
+<li><b>Scalar multiplication:</b> kA multiplies every element by k.</li>
+<li><b>Multiplication AB:</b> possible only if columns of A = rows of B. If A is m &times; n and B is n &times; p, AB is m &times; p with (AB)<sub>ij</sub> = &Sigma;<sub>k</sub> a<sub>ik</sub>b<sub>kj</sub> (row of A &times; column of B). Associative and distributive but <b>not commutative</b>.</li>
+<li><b>Transpose:</b> (A + B)<sup>T</sup> = A<sup>T</sup> + B<sup>T</sup>, (AB)<sup>T</sup> = B<sup>T</sup>A<sup>T</sup>.</li>
+</ul>
+<p><b>Example (AB &ne; BA):</b> A = [[1,2],[3,4]], B = [[2,0],[1,3]].</p>
+<p class="formula">AB = [[1&middot;2+2&middot;1, 1&middot;0+2&middot;3],[3&middot;2+4&middot;1, 3&middot;0+4&middot;3]] = [[4, 6],[10, 12]] ; BA = [[2, 4],[10, 14]]</p>
+<p><b>Conclusion:</b> Matrix algebra is like number algebra except that multiplication is not commutative and not every matrix has an inverse.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. If A = [[80, 60],[75, 65],[90, 85]] and B = [[90, 50],[70, 55],[75, 75]], find A + B and A − B. <span class="tag">2025-26</span></h3>
+<p>Both are 3 &times; 2, so addition and subtraction are defined. Add/subtract element by element.</p>
+<table style="width:auto">
+<tr><th colspan="2">A + B</th><th></th><th colspan="2">A − B</th></tr>
+<tr><td>80+90 = 170</td><td>60+50 = 110</td><td></td><td>80−90 = −10</td><td>60−50 = 10</td></tr>
+<tr><td>75+70 = 145</td><td>65+55 = 120</td><td></td><td>75−70 = 5</td><td>65−55 = 10</td></tr>
+<tr><td>90+75 = 165</td><td>85+75 = 160</td><td></td><td>90−75 = 15</td><td>85−75 = 10</td></tr>
+</table>
+<p class="formula">A + B = [[170, 110],[145, 120],[165, 160]] ; A − B = [[−10, 10],[5, 10],[15, 10]]</p>
+<p><i>Interpretation:</i> if A and B are marks of 3 students in 2 subjects in two tests, A + B is the total marks.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. Show that every square matrix can be written as the sum of a symmetric and a skew-symmetric matrix. Express A = [[1, 5],[3, 2]] in this form.</h3>
+<p><b>Proof:</b> A = ½(A + A<sup>T</sup>) + ½(A − A<sup>T</sup>) = P + Q. P<sup>T</sup> = ½(A<sup>T</sup> + A) = P, so P is symmetric. Q<sup>T</sup> = ½(A<sup>T</sup> − A) = −Q, so Q is skew-symmetric. &#8718;</p>
+<p><b>Example:</b> A<sup>T</sup> = [[1,3],[5,2]]. P = ½[[2,8],[8,4]] = [[1,4],[4,2]]; Q = ½[[0,2],[−2,0]] = [[0,1],[−1,0]]. P + Q = [[1,5],[3,2]] = A ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. Define determinant. Evaluate |A| for A = [[1, 2, 4],[2, 8, 5],[0, 2, 6]].</h3>
+<p>Expanding along the first row:</p>
+<p class="formula">|A| = 1(8&middot;6 − 5&middot;2) − 2(2&middot;6 − 5&middot;0) + 4(2&middot;2 − 8&middot;0) = 1(38) − 2(12) + 4(4) = 38 − 24 + 16 = 30</p>
+<p><b>Properties of determinants:</b> |A<sup>T</sup>| = |A|; swapping two rows changes the sign; two equal rows &rArr; |A| = 0; |AB| = |A||B|; adding a multiple of one row to another does not change |A|; multiplying a row by k multiplies |A| by k.</p>
+</div>
+
+<div class="qa">
+<h3>Q5. Define rank of a matrix. Find the rank of [[1, 2, 4],[2, 8, 5],[0, 2, 6]]. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Definition:</b> The rank of a matrix A, written &rho;(A), is the order of the largest square sub-matrix whose determinant (minor) is non-zero. Equivalently, it is the number of non-zero rows after reducing A to row echelon form using elementary row operations. Rank of the zero matrix is 0; for an m &times; n matrix, &rho;(A) &le; min(m, n).</p>
+<p><b>Method 1 (determinant):</b> The only 3 &times; 3 minor is |A| = 30 (calculated in Q4). Since 30 &ne; 0, &rho;(A) = 3.</p>
+<p><b>Method 2 (echelon form):</b></p>
+<p class="formula">R<sub>2</sub> &rarr; R<sub>2</sub> − 2R<sub>1</sub>: [[1, 2, 4],[0, 4, −3],[0, 2, 6]]</p>
+<p class="formula">R<sub>3</sub> &rarr; R<sub>3</sub> − ½R<sub>2</sub>: [[1, 2, 4],[0, 4, −3],[0, 0, 7.5]]</p>
+<p>Three non-zero rows &rArr; <b>rank = 3</b>. (Check: 1 &times; 4 &times; 7.5 = 30 = |A| ✔.)</p>
+<p><b>Conclusion:</b> The matrix is non-singular and has full rank 3.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. Find the rank of A = [[1, 2, 3],[2, 4, 7],[3, 6, 10]]. <span class="tag">2024-25 old</span></h3>
+<p>|A| = 1(40 − 42) − 2(20 − 21) + 3(12 − 12) = −2 + 2 + 0 = 0. So rank &lt; 3.</p>
+<p>Look for a non-zero 2 &times; 2 minor: rows 1–2, columns 2–3: |[[2,3],[4,7]]| = 14 − 12 = 2 &ne; 0.</p>
+<p>Echelon check: R<sub>2</sub> − 2R<sub>1</sub> = [0, 0, 1]; R<sub>3</sub> − 3R<sub>1</sub> = [0, 0, 1]; then R<sub>3</sub> − R<sub>2</sub> = [0, 0, 0]. Two non-zero rows.</p>
+<p><b>Rank = 2.</b></p>
+</div>
+
+<div class="qa">
+<h3>Q7. Find the inverse of A = [[1, 1, 1],[1, −1, 1],[2, 1, −1]] and hence solve x + y + z = 6, x − y + z = 2, 2x + y − z = 1. <span class="imp">★</span></h3>
+<p><b>Formula:</b> A<sup>−1</sup> = adj A / |A| (exists only if |A| &ne; 0). A system AX = B has the unique solution X = A<sup>−1</sup>B.</p>
+<p><b>Step 1 – determinant:</b> |A| = 1((−1)(−1) − 1&middot;1) − 1(1&middot;(−1) − 1&middot;2) + 1(1&middot;1 − (−1)&middot;2) = 0 + 3 + 3 = 6.</p>
+<p><b>Step 2 – cofactors:</b></p>
+<table style="width:auto">
+<tr><td>C<sub>11</sub> = (1 − 1) = 0</td><td>C<sub>12</sub> = −(−1 − 2) = 3</td><td>C<sub>13</sub> = (1 + 2) = 3</td></tr>
+<tr><td>C<sub>21</sub> = −(−1 − 1) = 2</td><td>C<sub>22</sub> = (−1 − 2) = −3</td><td>C<sub>23</sub> = −(1 − 2) = 1</td></tr>
+<tr><td>C<sub>31</sub> = (1 + 1) = 2</td><td>C<sub>32</sub> = −(1 − 1) = 0</td><td>C<sub>33</sub> = (−1 − 1) = −2</td></tr>
+</table>
+<p><b>Step 3 – adjoint</b> (transpose of cofactor matrix): adj A = [[0, 2, 2],[3, −3, 0],[3, 1, −2]].</p>
+<p class="formula">A<sup>−1</sup> = (1/6) [[0, 2, 2],[3, −3, 0],[3, 1, −2]]</p>
+<p><b>Step 4 – solve:</b> X = A<sup>−1</sup>B with B = [6, 2, 1]<sup>T</sup>:</p>
+<p class="formula">x = (0 + 4 + 2)/6 = 1, y = (18 − 6 + 0)/6 = 2, z = (18 + 2 − 2)/6 = 3</p>
+<p><b>Answer:</b> x = 1, y = 2, z = 3. Check in eq. 3: 2 + 2 − 3 = 1 ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q8. Solve the same system by Cramer's rule. <span class="tag">2024-25 old</span></h3>
+<p><b>Cramer's rule:</b> x = D<sub>x</sub>/D, y = D<sub>y</sub>/D, z = D<sub>z</sub>/D, where D = |A| and D<sub>x</sub> is D with its x-column replaced by the constants (similarly D<sub>y</sub>, D<sub>z</sub>). Works when D &ne; 0.</p>
+<p>D = 6 (from Q7).</p>
+<p>D<sub>x</sub> = |[[6,1,1],[2,−1,1],[1,1,−1]]| = 6(1 − 1) − 1(−2 − 1) + 1(2 + 1) = 0 + 3 + 3 = 6 &rArr; x = 1.</p>
+<p>D<sub>y</sub> = |[[1,6,1],[1,2,1],[2,1,−1]]| = 1(−2 − 1) − 6(−1 − 2) + 1(1 − 4) = −3 + 18 − 3 = 12 &rArr; y = 2.</p>
+<p>D<sub>z</sub> = |[[1,1,6],[1,−1,2],[2,1,1]]| = 1(−1 − 2) − 1(1 − 4) + 6(1 + 2) = −3 + 3 + 18 = 18 &rArr; z = 3.</p>
+<p><b>Consistency (using rank):</b> If &rho;(A) = &rho;([A|B]) = n (number of unknowns) &rArr; unique solution; if &rho;(A) = &rho;([A|B]) &lt; n &rArr; infinitely many solutions; if &rho;(A) &ne; &rho;([A|B]) &rArr; no solution (inconsistent).</p>
+</div>
+
+<h3>Eigen values, eigen vectors and Cayley-Hamilton theorem</h3>
+<ul>
+<li><b>Eigen value (characteristic root):</b> a number &lambda; such that AX = &lambda;X for some non-zero column vector X. The vector X is the corresponding <b>eigen vector</b>. Meaning: A only stretches X (by &lambda;), it does not turn it.</li>
+<li><b>Characteristic equation:</b> |A − &lambda;I| = 0. Its roots are the eigen values.</li>
+<li>Properties: sum of eigen values = trace (sum of diagonal elements); product of eigen values = |A|; a triangular matrix has its diagonal elements as eigen values; eigen values of A<sup>−1</sup> are 1/&lambda;.</li>
+<li><b>Cayley-Hamilton theorem:</b> Every square matrix satisfies its own characteristic equation. If |A − &lambda;I| = &lambda;<sup>n</sup> + a<sub>1</sub>&lambda;<sup>n−1</sup> + … + a<sub>n</sub> = 0, then A<sup>n</sup> + a<sub>1</sub>A<sup>n−1</sup> + … + a<sub>n</sub>I = O.</li>
+</ul>
+
+<div class="qa">
+<h3>Q9. Define eigen values and eigen vectors and state the Cayley-Hamilton theorem with an example. <span class="imp">★</span> <span class="tag">2025-26</span> <span class="tag">2024-25 old</span></h3>
+<p><b>Introduction:</b> Eigen values describe the "natural directions" of a matrix. They are used in Google's PageRank, image compression and vibration analysis.</p>
+<p><b>Definitions:</b> For a square matrix A, a scalar &lambda; is an eigen value if there is a non-zero vector X with AX = &lambda;X; X is an eigen vector for &lambda;. Eigen values are roots of |A − &lambda;I| = 0.</p>
+<p><b>Example:</b> A = [[2, 1],[1, 2]].</p>
+<p>Characteristic equation: |[[2−&lambda;, 1],[1, 2−&lambda;]]| = (2 − &lambda;)&sup2; − 1 = &lambda;&sup2; − 4&lambda; + 3 = 0 &rArr; (&lambda; − 1)(&lambda; − 3) = 0 &rArr; <b>&lambda; = 1, 3</b>.</p>
+<p>Check: sum 1 + 3 = 4 = trace (2 + 2) ✔; product 3 = |A| = 4 − 1 ✔.</p>
+<p><b>Eigen vector for &lambda; = 3:</b> (A − 3I)X = 0 &rArr; [[−1, 1],[1, −1]][x, y]<sup>T</sup> = 0 &rArr; −x + y = 0 &rArr; y = x. X<sub>1</sub> = [1, 1]<sup>T</sup>.</p>
+<p><b>Eigen vector for &lambda; = 1:</b> (A − I)X = 0 &rArr; [[1, 1],[1, 1]] &rArr; x + y = 0. X<sub>2</sub> = [1, −1]<sup>T</sup>.</p>
+<p>Verify: A[1,1]<sup>T</sup> = [3,3]<sup>T</sup> = 3[1,1]<sup>T</sup> ✔.</p>
+<p><b>Cayley-Hamilton theorem:</b> Every square matrix satisfies its own characteristic equation. Here it says A&sup2; − 4A + 3I = O.</p>
+<p>Verification: A&sup2; = [[2,1],[1,2]][[2,1],[1,2]] = [[5, 4],[4, 5]]. 4A = [[8, 4],[4, 8]]. 3I = [[3,0],[0,3]].</p>
+<p class="formula">A&sup2; − 4A + 3I = [[5 − 8 + 3, 4 − 4 + 0],[4 − 4 + 0, 5 − 8 + 3]] = [[0, 0],[0, 0]] ✔</p>
+<p><b>Use – finding inverse:</b> multiply A&sup2; − 4A + 3I = O by A<sup>−1</sup>: A − 4I + 3A<sup>−1</sup> = O &rArr; A<sup>−1</sup> = (4I − A)/3 = (1/3)[[2, −1],[−1, 2]].</p>
+<p><b>Conclusion:</b> Cayley-Hamilton lets us find inverses and high powers of a matrix without long multiplication.</p>
+</div>
+
+<div class="qa">
+<h3>Q10. Verify the Cayley-Hamilton theorem for A = [[1, 2],[3, 4]] and find A<sup>−1</sup>.</h3>
+<p>|A − &lambda;I| = (1 − &lambda;)(4 − &lambda;) − 6 = &lambda;&sup2; − 5&lambda; − 2 = 0.</p>
+<p>A&sup2; = [[1&middot;1+2&middot;3, 1&middot;2+2&middot;4],[3&middot;1+4&middot;3, 3&middot;2+4&middot;4]] = [[7, 10],[15, 22]].</p>
+<p>A&sup2; − 5A − 2I = [[7 − 5 − 2, 10 − 10 − 0],[15 − 15 − 0, 22 − 20 − 2]] = [[0,0],[0,0]] ✔.</p>
+<p>A<sup>−1</sup>: A − 5I − 2A<sup>−1</sup> = O &rArr; A<sup>−1</sup> = (A − 5I)/2 = (1/2)[[−4, 2],[3, −1]] = [[−2, 1],[1.5, −0.5]]. Check: AA<sup>−1</sup> = [[−2+3, 1−1],[−6+6, 3−2]] = I ✔.</p>
+</div>
+
+<div class="qa">
+<h3>Q11. Show that A = [[cos&theta;, −sin&theta;],[sin&theta;, cos&theta;]] is orthogonal.</h3>
+<p>AA<sup>T</sup> = [[cos&theta;, −sin&theta;],[sin&theta;, cos&theta;]] [[cos&theta;, sin&theta;],[−sin&theta;, cos&theta;]] = [[cos&sup2;&theta; + sin&sup2;&theta;, cos&theta;sin&theta; − sin&theta;cos&theta;],[sin&theta;cos&theta; − cos&theta;sin&theta;, sin&sup2;&theta; + cos&sup2;&theta;]] = [[1,0],[0,1]] = I. Hence A is orthogonal and A<sup>−1</sup> = A<sup>T</sup>. (This matrix rotates points by angle &theta; – used in computer graphics.)</p>
+</div>
+
+<div class="key">
+<b>Quick Revision – CC101</b>
+<ul>
+<li><b>Sets:</b> De Morgan (A&cup;B)&prime; = A&prime;&cap;B&prime;; |A&cup;B| = |A|+|B|−|A&cap;B|; |P(A)| = 2<sup>n</sup>; |A&times;B| = |A||B|.</li>
+<li><b>Relations:</b> Reflexive (a,a); Symmetric (a,b)&rArr;(b,a); Transitive (a,b),(b,c)&rArr;(a,c). Equivalence = R+S+T &rarr; partition. Partial order = R+AntiS+T. Warshall: W[i][j] = W[i][j] OR (W[i][k] AND W[k][j]).</li>
+<li><b>Functions:</b> one-one f(a)=f(b)&rArr;a=b; onto: range = co-domain; bijection &hArr; inverse exists; (gof)(x)=g(f(x)); composition associative, not commutative.</li>
+<li><b>Counting:</b> nPr = n!/(n−r)!, nCr = n!/(r!(n−r)!); pigeonhole &lceil;N/k&rceil;; (a+b)<sup>n</sup> = &Sigma; nCr a<sup>n−r</sup>b<sup>r</sup>; T<sub>r+1</sub> = nCr a<sup>n−r</sup>b<sup>r</sup>.</li>
+<li><b>Recurrence:</b> r&sup2; − c<sub>1</sub>r − c<sub>2</sub> = 0; distinct roots Ar<sub>1</sub><sup>n</sup>+Br<sub>2</sub><sup>n</sup>; equal (A+Bn)r<sup>n</sup>. Hanoi 2<sup>n</sup>−1. Fibonacci 0,1,1,2,3,5,8…</li>
+<li><b>Graphs:</b> &Sigma;deg = 2e; max edges n(n−1)/2; connected needs &ge; n−1 edges; tree: n−1 edges, &ge; 2 leaves, unique path; Euler circuit &hArr; all degrees even; Euler path &hArr; 0 or 2 odd vertices; Hamiltonian visits all vertices once; planar v−e+f=2, e &le; 3v−6; K<sub>5</sub>, K<sub>3,3</sub> non-planar.</li>
+<li><b>Matrices:</b> AB &ne; BA; A<sup>−1</sup> = adjA/|A|; rank = non-zero rows in echelon form; Cramer x = D<sub>x</sub>/D; |A−&lambda;I| = 0 gives eigen values; sum = trace, product = |A|; Cayley-Hamilton: A satisfies its own characteristic equation.</li>
+</ul>
+</div>
+
+<p class="footer-note">Prepared from the SSJU Almora BCA NEP 2025-26 syllabus (CC101) and the 2025-26 Semester I question paper, with related questions from the 2024-25 old-syllabus Basic Mathematics paper. Practise every numerical with pen and paper. Recommended text: Kolman, Busby &amp; Ross – Discrete Mathematical Structures; Reena Garg – Engineering Mathematics. Verify doubtful points with your teacher.</p>

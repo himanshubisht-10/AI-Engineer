@@ -1,0 +1,1346 @@
+<!-- {"code": "SEC101", "subject": "Problem Solving Techniques", "order": 2} -->
+
+<h2 class="first">How to Use These Notes &amp; Paper Analysis</h2>
+<p>These notes cover <b>SEC101 Problem Solving Techniques</b> (3L : 0T : 4P, 5 credits) from the SSJU BCA NEP 2025-26 syllabus. The course teaches how to think about a problem, write an algorithm / pseudocode / flowchart, and then turn it into a <b>C program</b>. The syllabus has <b>four units</b>:</p>
+<table>
+<tr><th>Unit</th><th>Main topics</th></tr>
+<tr><td>I</td><td>Problems and problem instances, generalization and special cases, types and classification of computational problems, analysis of problems, solution approaches, algorithm development, analysis of algorithm (efficiency, correctness), role of data structures, problem-solving steps (understand, plan, execute, review), breaking into subproblems, input/output specification, input validation, pre- and post-conditions.</td></tr>
+<tr><td>II</td><td>Structured programming: sequence, selection (if, if-else), repetition (for, while, do-while), stacking and nesting; entry/exit-controlled, counter-controlled, definite, indefinite, sentinel-controlled loops; pseudocode and flowcharts; definition and characteristics of algorithms; patterns, AP/GP, Fibonacci, Taylor series for &pi;, sin x, cos x; data representation: signed magnitude, 1's and 2's complement, IEEE 754, ASCII, Unicode. <b>C language:</b> generations of languages, typed vs typeless languages, history of C, empty C program, scanf/printf, operators, if/if-else, loops, data types, translating pseudocode to C, incremental compilation and testing, good coding practices.</td></tr>
+<tr><td>III</td><td>Problems on numbers: digits of a number, palindrome, prime, prime factors, amicable, perfect, Armstrong numbers, factorial, base conversion; statistics (max, min, sum, average) using sentinel loops with few variables. <b>C:</b> else-if ladder, switch, ++/−−, break and continue.</td></tr>
+<tr><td>IV</td><td>Modular programming, top-down and bottom-up approaches, recursion, arrays (read/write, max, min, sum, average, median, mode), linear and binary search, one sorting algorithm, matrix operations. <b>C:</b> function definition and declaration (prototype), return statement, 1-D and 2-D arrays, string functions, other operators, precedence and associativity, debugging.</td></tr>
+</table>
+
+<h3>Paper pattern</h3>
+<ul>
+<li>70 marks, 3 hours. <b>Section A:</b> 8 short questions, attempt 5 &times; 5 = 25. <b>Section B:</b> 5 long questions (usually two parts a + b), attempt 3 &times; 15 = 45.</li>
+<li>Expect to <b>write C programs, pseudocode and flowcharts</b>. A correct program with comments and sample output gets full marks.</li>
+</ul>
+
+<h3>What came in the 2025-26 paper (first paper of this subject)</h3>
+<table>
+<tr><th>Section</th><th>Questions</th></tr>
+<tr><td>A (5 marks)</td><td>Role of data structures in problem solving; sequence, selection and repetition with examples; scanf() vs printf(); typed vs typeless languages; ++i vs i++; top-down vs bottom-up; recursion + recursive factorial; C condition to check if a number is between 20 and 60.</td></tr>
+<tr><td>B (15 marks)</td><td>(a) Decision vs optimization problems, (b) algorithm for maximum element in an array and its efficiency; (a) pseudocode + flowchart for AP (a=5, d=3, 10 terms), (b) −45 in signed magnitude, 1's and 2's complement; (a) multiplication table using for loop, (b) strlen() and strcpy(); (a) palindrome number program, (b) calculator using switch; (a) max, min, sum, average of an array, (b) recursive Fibonacci.</td></tr>
+</table>
+<p>Questions from <b>all four units</b> appeared. Every 2025-26 question is answered below and tagged <span class="tag">2025-26</span>. <span class="imp">★</span> marks topics that are very likely to be asked again (they are also standard C-lab programs from the syllabus list).</p>
+<div class="key"><b>Exam tips:</b> (1) Always write <code>#include &lt;stdio.h&gt;</code> and <code>int main()</code> with <code>return 0;</code>. (2) Add 1–2 comment lines. (3) Show a sample input/output. (4) For theory, give a small C example – it makes the answer look complete. (5) Draw flowcharts with a ruler and the correct symbols.</div>
+
+<!-- ============================ UNIT I ============================ -->
+<h2>Unit I – Problems, Algorithms and Problem-Solving Steps</h2>
+
+<h4>Key definitions (simple language)</h4>
+<ul>
+<li><b>Problem:</b> a task with a given input and a required output. Example: "find the largest of a list of numbers".</li>
+<li><b>Problem instance:</b> one particular input of the problem. Example: "find the largest of 4, 9, 2" is one instance. An algorithm must work for <i>every</i> instance.</li>
+<li><b>Generalization:</b> making a problem wider so one solution solves many cases. Example: "add 3 numbers" generalized to "add n numbers".</li>
+<li><b>Special case:</b> a narrower version of a problem that is easier or needs special care. Example: a list with one element; dividing by zero; n = 0.</li>
+<li><b>Algorithm:</b> a finite, step-by-step, unambiguous list of instructions that solves a problem.</li>
+<li><b>Pre-condition:</b> what must be true <i>before</i> the algorithm runs (e.g. "n &gt; 0", "array is sorted" for binary search).</li>
+<li><b>Post-condition:</b> what will be true <i>after</i> it finishes (e.g. "max holds the largest element").</li>
+<li><b>Input validation:</b> checking that input is correct before using it (e.g. marks must be between 0 and 100).</li>
+</ul>
+
+<div class="qa">
+<h3>Q1. Differentiate between decision problems and optimization problems with examples. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> Computational problems are classified by the type of answer they need. Common types are decision, search, counting and optimization problems.</p>
+<table>
+<tr><th>Point</th><th>Decision problem</th><th>Optimization problem</th></tr>
+<tr><td>Meaning</td><td>Asks a question whose answer is only <b>YES or NO</b>.</td><td>Asks for the <b>best</b> solution (maximum or minimum) among many possible solutions.</td></tr>
+<tr><td>Output</td><td>Boolean (true/false)</td><td>A value or a solution plus its cost</td></tr>
+<tr><td>Example 1</td><td>Is 97 a prime number?</td><td>Find the shortest route from Almora to Delhi.</td></tr>
+<tr><td>Example 2</td><td>Is there a path from A to B in this graph?</td><td>Fill a bag with items to get maximum value (knapsack).</td></tr>
+<tr><td>Example 3</td><td>Is the number x present in the array?</td><td>Find the minimum number of coins to pay &#8377;87.</td></tr>
+<tr><td>Difficulty</td><td>Usually easier; used in complexity theory (P, NP)</td><td>Usually harder; can be turned into a decision problem ("Is there a route shorter than 400 km?")</td></tr>
+</table>
+<p><b>Other types:</b> <i>Search problem</i> – find an item or a solution (e.g. find the position of 25 in an array). <i>Counting problem</i> – count solutions (e.g. how many primes below 100). <i>Function/computation problem</i> – compute a value (e.g. factorial of n).</p>
+<p><b>Conclusion:</b> Knowing the type of problem helps us choose the right method: a decision problem needs a yes/no test, an optimization problem needs comparison of many candidate solutions.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Explain the steps of problem solving (Understand, Plan, Execute, Review). <span class="imp">★</span></h3>
+<p><b>Introduction:</b> George Polya gave four steps for solving any problem. In programming they become:</p>
+<ol>
+<li><b>Understand the problem:</b> read carefully; find the <i>input</i>, the required <i>output</i>, and the <i>conditions</i>. Ask questions to remove confusion (e.g. "Are marks whole numbers? What if the list is empty?"). Write the input/output specification.</li>
+<li><b>Plan (devise a solution):</b> break the problem into smaller sub-problems, choose a suitable data structure, and write an algorithm, pseudocode or flowchart. Think of similar problems solved earlier.</li>
+<li><b>Execute (carry out the plan):</b> convert the algorithm into a program (C code), compile and run it.</li>
+<li><b>Review (look back):</b> test with normal, boundary and wrong inputs; check correctness and efficiency; improve the code and document it.</li>
+</ol>
+<p><b>Example – average of marks of n students:</b> Understand: input n and n marks; output average. Plan: sum = 0; repeat n times: read mark, add to sum; average = sum / n. Execute: write C program. Review: test with n = 3 (50, 60, 70 &rarr; 60) and n = 0 (must show an error, not divide by zero).</p>
+<p><b>Conclusion:</b> Following these steps avoids random trial-and-error and gives correct, readable programs.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. State the role of data structures in solving computational problems. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Definition:</b> A data structure is a way of <b>organizing and storing data</b> in memory so that it can be used efficiently. Examples: variable, array, string, structure, stack, queue, linked list, tree, graph.</p>
+<p><b>Role in problem solving:</b></p>
+<ul>
+<li><b>Organizes data:</b> marks of 60 students are stored in one array <code>int marks[60]</code> instead of 60 separate variables.</li>
+<li><b>Makes operations fast:</b> searching a sorted array with binary search takes about log<sub>2</sub>n steps instead of n.</li>
+<li><b>Decides the algorithm:</b> "undo" in an editor needs a stack (last in, first out); a print queue needs a queue (first in, first out); road maps need graphs.</li>
+<li><b>Saves memory</b> and makes programs easy to read, change and reuse.</li>
+<li><b>Models the real world:</b> a family tree &rarr; tree; a railway network &rarr; graph.</li>
+</ul>
+<p>As Niklaus Wirth said: <i>Algorithms + Data Structures = Programs</i>.</p>
+<p><b>Conclusion:</b> Choosing the right data structure is half the solution; a good algorithm on a poor data structure is still slow.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. What is analysis of an algorithm? Explain efficiency and correctness. For the problem "find the maximum element in an array", write the algorithm and analyze its efficiency. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Analysis of algorithm</b> means studying how much <b>time</b> (number of steps) and <b>space</b> (memory) an algorithm needs as the input size n grows, and checking that it is <b>correct</b>.</p>
+<ul>
+<li><b>Correctness:</b> the algorithm gives the right output for every valid input and always stops. Shown by testing and by reasoning with pre/post-conditions and loop invariants.</li>
+<li><b>Time efficiency (time complexity):</b> counted as the number of basic operations, written in Big-O notation: O(1) constant, O(log n), O(n) linear, O(n&sup2;) quadratic.</li>
+<li><b>Space efficiency:</b> extra memory used.</li>
+<li>Cases: <b>best case</b> (fewest steps), <b>worst case</b> (most steps), <b>average case</b>.</li>
+</ul>
+<p><b>Algorithm FindMax(A, n)</b></p>
+<pre>
+Pre-condition : n &gt;= 1, A[0..n-1] contains numbers
+Post-condition: max = largest element of A
+Step 1: Start
+Step 2: max &larr; A[0]
+Step 3: for i &larr; 1 to n-1 do
+            if A[i] &gt; max then max &larr; A[i]
+Step 4: Print max
+Step 5: Stop
+</pre>
+<p><b>Trace:</b> A = {12, 45, 7, 89, 23}: max = 12 &rarr; 45 &rarr; 45 &rarr; 89 &rarr; 89. Output 89.</p>
+<p><b>Efficiency analysis:</b></p>
+<ul>
+<li>The loop runs n − 1 times and does exactly <b>one comparison</b> each time &rArr; n − 1 comparisons in <b>every</b> case (best = worst = average).</li>
+<li>Time complexity = <b>O(n)</b> (linear). Doubling n doubles the time.</li>
+<li>Space complexity = <b>O(1)</b> extra (only variables max and i).</li>
+<li>This is optimal: every element must be looked at at least once, otherwise the unseen one could be the largest.</li>
+</ul>
+<p><b>Correctness:</b> Loop invariant – "before checking A[i], max is the largest of A[0..i−1]". It is true at the start (max = A[0]) and stays true after each step, so at the end max is the largest of all elements.</p>
+<p><b>Conclusion:</b> FindMax is correct, linear-time and uses constant extra space.</p>
+</div>
+
+<div class="qa">
+<h3>Q5. Explain input/output specification, input validation, and pre- and post-conditions with an example.</h3>
+<p><b>Input/output specification</b> states exactly what the program receives and what it must produce, including type and range.</p>
+<p><b>Example – square root program:</b> Input: a real number x. Output: &radic;x correct to 4 decimals.</p>
+<ul>
+<li><b>Pre-condition:</b> x &ge; 0.</li>
+<li><b>Post-condition:</b> result r satisfies r &ge; 0 and r&times;r &asymp; x.</li>
+<li><b>Input validation:</b> if the user types −9, print "Invalid input: negative number" and ask again, instead of producing a wrong answer.</li>
+</ul>
+<pre>
+do {
+    printf("Enter marks (0-100): ");
+    scanf("%d", &amp;m);
+    if (m &lt; 0 || m &gt; 100) printf("Invalid! Try again.\n");
+} while (m &lt; 0 || m &gt; 100);      /* input validation loop */
+</pre>
+<p><b>Conclusion:</b> Clear specifications and validation make programs reliable and easy to test.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. What is meant by breaking a problem into sub-problems? Explain with an example.</h3>
+<p>A big problem is divided into smaller, independent parts. Each part is solved separately (often as a function) and the results are combined. This is called <b>decomposition</b> or <b>divide and conquer</b>.</p>
+<p><b>Example – Student result system:</b> (1) read student data, (2) calculate total and percentage, (3) find grade, (4) print the mark sheet. Each sub-problem becomes a function: <code>readData()</code>, <code>calcPercent()</code>, <code>findGrade()</code>, <code>printSheet()</code>.</p>
+<p><b>Benefits:</b> easy to understand, team members can work in parallel, errors are easy to find, parts can be reused.</p>
+</div>
+
+<div class="qa">
+<h3>Q7. What are solution approaches for problem solving?</h3>
+<ul>
+<li><b>Brute force:</b> try all possibilities (check every number 2..n−1 for divisibility).</li>
+<li><b>Divide and conquer:</b> split, solve parts, combine (binary search, merge sort).</li>
+<li><b>Greedy:</b> take the best choice at each step (giving change with the biggest coins first).</li>
+<li><b>Iterative / incremental:</b> build the answer step by step using a loop (sum of n numbers).</li>
+<li><b>Recursive:</b> solve the problem using a smaller copy of itself (factorial).</li>
+<li><b>Top-down and bottom-up</b> design (see Unit IV).</li>
+</ul>
+</div>
+
+<!-- ============================ UNIT II ============================ -->
+<h2>Unit II – Structured Programming, Algorithms, Flowcharts, Data Representation &amp; C Basics</h2>
+
+<h3>Algorithm: definition and characteristics</h3>
+<p>An <b>algorithm</b> is a finite sequence of clear, step-by-step instructions to solve a problem. The word comes from the Persian mathematician Al-Khwarizmi.</p>
+<p><b>Characteristics (Knuth):</b></p>
+<ol>
+<li><b>Input:</b> zero or more well-defined inputs.</li>
+<li><b>Output:</b> at least one output.</li>
+<li><b>Definiteness:</b> every step is clear and has only one meaning.</li>
+<li><b>Finiteness:</b> it must stop after a finite number of steps.</li>
+<li><b>Effectiveness:</b> every step is simple enough to be done with pen and paper.</li>
+</ol>
+<p><b>Standard algorithm format:</b> Name, Input, Output, then numbered steps starting with "Start" and ending with "Stop".</p>
+<pre>
+Algorithm: Largest of two numbers
+Input : two numbers a, b       Output: the larger number
+Step 1: Start
+Step 2: Read a, b
+Step 3: If a &gt; b then Print a  else Print b
+Step 4: Stop
+</pre>
+
+<h3>Pseudocode and flowchart</h3>
+<ul>
+<li><b>Pseudocode:</b> an informal, English-like description of an algorithm using programming words like IF, ELSE, WHILE, FOR, READ, PRINT. It is not real code, so no syntax rules – easy to convert into any language.</li>
+<li><b>Flowchart:</b> a diagram of an algorithm using standard symbols joined by arrows (flow lines).</li>
+</ul>
+<figure>
+<svg width="600" height="150" viewBox="0 0 600 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<rect x="10" y="30" width="80" height="36" rx="18" fill="#eef2fb" stroke="#2f4b8f"/><text x="30" y="52">Start/Stop</text><text x="18" y="90">Terminal</text>
+<polygon points="120,30 200,30 190,66 110,66" fill="#eef2fb" stroke="#2f4b8f"/><text x="126" y="52">Read/Print</text><text x="112" y="90">Input/Output</text>
+<rect x="220" y="30" width="80" height="36" fill="#eef2fb" stroke="#2f4b8f"/><text x="234" y="52">sum=a+b</text><text x="230" y="90">Process</text>
+<polygon points="365,22 410,48 365,74 320,48" fill="#eef2fb" stroke="#2f4b8f"/><text x="350" y="52">a&gt;b ?</text><text x="340" y="90">Decision</text>
+<circle cx="450" cy="48" r="14" fill="#eef2fb" stroke="#2f4b8f"/><text x="446" y="52">A</text><text x="420" y="90">Connector</text>
+<line x1="500" y1="48" x2="560" y2="48" stroke="#333" marker-end="url(#fa)"/><text x="500" y="90">Flow line</text>
+<rect x="220" y="105" width="80" height="34" fill="#eef2fb" stroke="#2f4b8f"/><line x1="230" y1="105" x2="230" y2="139" stroke="#2f4b8f"/><line x1="290" y1="105" x2="290" y2="139" stroke="#2f4b8f"/><text x="236" y="126">fact(n)</text><text x="310" y="126">Predefined process (function)</text>
+</svg>
+<figcaption>Standard flowchart symbols.</figcaption>
+</figure>
+<table>
+<tr><th>Point</th><th>Algorithm / Pseudocode</th><th>Flowchart</th></tr>
+<tr><td>Form</td><td>Text, step by step</td><td>Picture with symbols</td></tr>
+<tr><td>Ease</td><td>Easy to write and modify</td><td>Easy to understand at a glance</td></tr>
+<tr><td>Large problems</td><td>Suitable</td><td>Becomes big and messy</td></tr>
+</table>
+
+<div class="qa">
+<h3>Q1. Define sequence, selection and repetition control structures with examples. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> Structured programming says any program can be written using only three control structures (Böhm–Jacopini theorem). Each has one entry and one exit, so programs are clear and easy to debug.</p>
+<p><b>1. Sequence:</b> statements run one after another in the given order (input, assignment, output).</p>
+<pre>
+scanf("%d %d", &amp;a, &amp;b);
+sum = a + b;
+printf("Sum = %d", sum);
+</pre>
+<p><b>2. Selection (decision):</b> one of two or more paths is chosen based on a condition. C statements: <code>if</code>, <code>if-else</code>, <code>else-if ladder</code>, <code>switch</code>.</p>
+<pre>
+if (n % 2 == 0)
+    printf("Even");
+else
+    printf("Odd");
+</pre>
+<p><b>3. Repetition (iteration / loop):</b> a group of statements is repeated while a condition is true. C statements: <code>for</code>, <code>while</code>, <code>do-while</code>.</p>
+<pre>
+for (i = 1; i &lt;= 5; i++)
+    printf("%d ", i);       /* prints 1 2 3 4 5 */
+</pre>
+<figure>
+<svg width="560" height="200" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<defs><marker id="fb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="40" y="20" width="90" height="30"/><rect x="40" y="80" width="90" height="30"/><rect x="40" y="140" width="90" height="30"/>
+<polygon points="275,15 325,45 275,75 225,45"/><rect x="180" y="110" width="70" height="30"/><rect x="300" y="110" width="70" height="30"/>
+<polygon points="470,15 520,45 470,75 420,45"/><rect x="430" y="110" width="80" height="30"/>
+</g>
+<g stroke="#333" fill="none" marker-end="url(#fb)">
+<line x1="85" y1="50" x2="85" y2="78"/><line x1="85" y1="110" x2="85" y2="138"/>
+<polyline points="225,45 215,45 215,108"/><polyline points="325,45 335,45 335,108"/>
+<line x1="470" y1="75" x2="470" y2="108"/><polyline points="430,125 400,125 400,45 418,45"/><polyline points="520,45 545,45 545,185"/>
+</g>
+<g fill="#12213f"><text x="60" y="40">Statement 1</text><text x="60" y="100">Statement 2</text><text x="60" y="160">Statement 3</text>
+<text x="255" y="49">cond?</text><text x="195" y="129">True part</text><text x="312" y="129">False part</text><text x="196" y="40">T</text><text x="340" y="40">F</text>
+<text x="450" y="49">cond?</text><text x="448" y="129">Loop body</text><text x="475" y="95">T</text><text x="528" y="40">F</text><text x="530" y="198">exit</text>
+<text x="55" y="195">Sequence</text><text x="240" y="170">Selection</text><text x="420" y="170">Repetition</text></g>
+</svg>
+<figcaption>The three basic control structures.</figcaption>
+</figure>
+<p><b>Stacking and nesting:</b> control structures can be placed one after another (<i>stacking</i>) or one inside another (<i>nesting</i>), e.g. an if inside a for loop.</p>
+<p><b>Conclusion:</b> With sequence, selection and repetition, and their stacking and nesting, we can write any algorithm without <code>goto</code>.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Explain different kinds of repetition: entry-controlled, exit-controlled, counter-controlled, sentinel-controlled, definite and indefinite loops. <span class="imp">★</span></h3>
+<table>
+<tr><th>Kind</th><th>Meaning</th><th>C example</th></tr>
+<tr><td>Entry-controlled</td><td>condition tested <b>before</b> the body; body may run 0 times</td><td><code>while</code>, <code>for</code></td></tr>
+<tr><td>Exit-controlled</td><td>condition tested <b>after</b> the body; body runs at least once</td><td><code>do { … } while (cond);</code></td></tr>
+<tr><td>Counter-controlled (definite)</td><td>number of repetitions known in advance; a counter variable counts</td><td><code>for(i=1;i&lt;=10;i++)</code></td></tr>
+<tr><td>Sentinel-controlled (indefinite)</td><td>repetitions not known; loop stops when a special value (sentinel, e.g. −1) is entered</td><td><code>while (x != -1)</code></td></tr>
+</table>
+<p><b>while vs do-while:</b></p>
+<pre>
+int i = 10;
+while (i &lt; 5) { printf("A"); }        /* prints nothing        */
+do { printf("B"); } while (i &lt; 5);    /* prints B once         */
+</pre>
+<p><b>Sentinel-controlled example (sum of marks until −1):</b></p>
+<pre>
+int x, sum = 0;
+scanf("%d", &amp;x);
+while (x != -1) {      /* -1 is the sentinel */
+    sum += x;
+    scanf("%d", &amp;x);
+}
+printf("Sum = %d", sum);
+</pre>
+<p>The sentinel value must be a value that can never be real data.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. Write pseudocode and draw a flowchart to generate an arithmetic progression (a = 5, d = 3) of 10 terms. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> An arithmetic progression (AP) is a sequence where each term is obtained by adding a fixed number d (common difference) to the previous term. n-th term: T<sub>n</sub> = a + (n − 1)d.</p>
+<p><b>Pseudocode:</b></p>
+<pre>
+BEGIN
+    SET a &larr; 5, d &larr; 3, n &larr; 10
+    SET term &larr; a
+    FOR i &larr; 1 TO n DO
+        PRINT term
+        term &larr; term + d
+    END FOR
+END
+</pre>
+<p><b>Output:</b> 5 8 11 14 17 20 23 26 29 32 (last term = 5 + 9&times;3 = 32 ✔)</p>
+<figure>
+<svg width="360" height="430" viewBox="0 0 360 430" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<defs><marker id="fc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<g stroke="#2f4b8f" fill="#eef2fb">
+<rect x="130" y="10" width="100" height="32" rx="16"/>
+<rect x="100" y="65" width="160" height="34"/>
+<polygon points="180,125 245,160 180,195 115,160"/>
+<polygon points="115,220 255,220 245,254 105,254"/>
+<rect x="110" y="280" width="140" height="34"/>
+<rect x="290" y="143" width="60" height="32" rx="16"/>
+</g>
+<g fill="#12213f">
+<text x="164" y="31">Start</text>
+<text x="110" y="80">a=5, d=3, n=10</text><text x="128" y="94">term=a, i=1</text>
+<text x="160" y="164">i &lt;= n ?</text>
+<text x="140" y="241">Print term</text>
+<text x="118" y="295">term = term + d</text><text x="150" y="309">i = i + 1</text>
+<text x="304" y="163">Stop</text>
+<text x="186" y="212">Yes</text><text x="255" y="154">No</text>
+</g>
+<g stroke="#333" fill="none" marker-end="url(#fc)">
+<line x1="180" y1="42" x2="180" y2="63"/>
+<line x1="180" y1="99" x2="180" y2="123"/>
+<line x1="180" y1="195" x2="180" y2="218"/>
+<line x1="180" y1="254" x2="180" y2="278"/>
+<polyline points="180,314 180,340 60,340 60,160 113,160"/>
+<line x1="245" y1="160" x2="288" y2="160"/>
+</g>
+</svg>
+<figcaption>Flowchart: AP with a = 5, d = 3, 10 terms.</figcaption>
+</figure>
+<p><b>C program:</b></p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int a = 5, d = 3, n = 10, i, term = a;
+    for (i = 1; i &lt;= n; i++) {
+        printf("%d ", term);
+        term = term + d;
+    }
+    return 0;
+}
+</pre>
+<p><b>Geometric progression (GP):</b> same loop with <code>term = term * r;</code> e.g. a = 2, r = 3: 2 6 18 54 …</p>
+<p><b>Conclusion:</b> A counter-controlled loop generates any AP/GP easily.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. Write programs to display the following patterns (n = 5). <span class="imp">★</span></h3>
+<pre>
+(a)  *          (b) 1            (c)     *        (d) 12345
+     **             12               ***              1234
+     ***            123             *****             123
+     ****           1234           *******            12
+     *****          12345         *********           1
+</pre>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int n = 5, i, j, s;
+    /* (a) right triangle of stars */
+    for (i = 1; i &lt;= n; i++) {
+        for (j = 1; j &lt;= i; j++) printf("*");
+        printf("\n");
+    }
+    /* (b) number triangle */
+    for (i = 1; i &lt;= n; i++) {
+        for (j = 1; j &lt;= i; j++) printf("%d", j);
+        printf("\n");
+    }
+    /* (c) pyramid: n-i spaces, then 2i-1 stars */
+    for (i = 1; i &lt;= n; i++) {
+        for (s = 1; s &lt;= n - i; s++) printf(" ");
+        for (j = 1; j &lt;= 2 * i - 1; j++) printf("*");
+        printf("\n");
+    }
+    /* (d) inverted number triangle */
+    for (i = n; i &gt;= 1; i--) {
+        for (j = 1; j &lt;= i; j++) printf("%d", j);
+        printf("\n");
+    }
+    return 0;
+}
+</pre>
+<p><b>Rule for patterns:</b> outer loop = rows, inner loop(s) = what to print in each row (spaces first, then symbols). Find how the count depends on row number i.</p>
+</div>
+
+<div class="qa">
+<h3>Q5. Write a program to print the first n Fibonacci numbers (iterative).</h3>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int n, i, a = 0, b = 1, c;
+    printf("Enter n: ");
+    scanf("%d", &amp;n);
+    for (i = 1; i &lt;= n; i++) {
+        printf("%d ", a);
+        c = a + b;      /* next term */
+        a = b;
+        b = c;
+    }
+    return 0;
+}
+/* n = 8 : 0 1 1 2 3 5 8 13 */
+</pre>
+<p><b>Tribonacci:</b> each term is the sum of the previous three (0, 0, 1, 1, 2, 4, 7, 13 …): use <code>d = a + b + c; a = b; b = c; c = d;</code>.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. How can approximate values of &pi;, sin x and cos x be found using series? Write a program for sin x. <span class="imp">★</span></h3>
+<p>Computers find these values by adding the first n terms of an infinite series (Taylor series):</p>
+<p class="formula">sin x = x − x&sup3;/3! + x<sup>5</sup>/5! − x<sup>7</sup>/7! + …  (x in radians)</p>
+<p class="formula">cos x = 1 − x&sup2;/2! + x<sup>4</sup>/4! − x<sup>6</sup>/6! + …</p>
+<p class="formula">e<sup>x</sup> = 1 + x + x&sup2;/2! + x&sup3;/3! + …</p>
+<p class="formula">&pi;/4 = 1 − 1/3 + 1/5 − 1/7 + …  (Leibniz series)</p>
+<p><b>Trick:</b> do not calculate powers and factorials again and again. Each term comes from the previous one: for sin x, next = previous &times; (−x&sup2;) / ((2k)(2k+1)).</p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    double x, term, sum;
+    int n, k;
+    printf("Enter x (radians) and number of terms: ");
+    scanf("%lf %d", &amp;x, &amp;n);
+    term = x; sum = x;
+    for (k = 1; k &lt; n; k++) {
+        term = -term * x * x / ((2 * k) * (2 * k + 1));
+        sum += term;
+    }
+    printf("sin(%.4f) = %.6f\n", x, sum);
+    return 0;
+}
+/* x = 1.5708 (pi/2), n = 10  -&gt;  sin = 1.000000 */
+</pre>
+<pre>
+/* Approximate pi using n terms of the Leibniz series */
+double pi = 0, sign = 1;
+for (k = 0; k &lt; n; k++) {
+    pi += sign / (2 * k + 1);
+    sign = -sign;
+}
+pi = 4 * pi;        /* n = 100000 gives 3.14158... */
+</pre>
+</div>
+
+<h3>Data representation in computer memory</h3>
+<p>Inside the computer, all data – numbers, letters, images, sound – is stored as <b>binary digits (bits)</b> 0 and 1. 8 bits = 1 byte.</p>
+<ul>
+<li><b>Integers:</b> stored in binary using signed magnitude, 1's complement or (in all modern computers) 2's complement.</li>
+<li><b>Real numbers:</b> stored in floating-point form (IEEE 754).</li>
+<li><b>Characters:</b> stored as numeric codes (ASCII, Unicode).</li>
+</ul>
+
+<div class="qa">
+<h3>Q7. Represent (−45) in (i) signed magnitude (8-bit), (ii) 1's complement, (iii) 2's complement. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> To store negative integers, the leftmost bit (MSB) is used as the <b>sign bit</b>: 0 = positive, 1 = negative.</p>
+<p><b>Step 1 – binary of +45:</b> 45 = 32 + 8 + 4 + 1 &rArr; 101101 &rArr; 8-bit: <b>0010 1101</b>.</p>
+<table>
+<tr><th>Method</th><th>Rule</th><th>−45</th></tr>
+<tr><td>(i) Signed magnitude</td><td>Sign bit 1, remaining 7 bits = magnitude 45</td><td><b>1010 1101</b></td></tr>
+<tr><td>(ii) 1's complement</td><td>Invert every bit of +45 (0&harr;1)</td><td><b>1101 0010</b></td></tr>
+<tr><td>(iii) 2's complement</td><td>1's complement + 1</td><td>1101 0010 + 1 = <b>1101 0011</b></td></tr>
+</table>
+<p><b>Check 2's complement:</b> 0010 1101 (45) + 1101 0011 = 1 0000 0000; ignoring the 9th carry bit gives 0 ✔ (since 45 + (−45) = 0).</p>
+<p><b>Comparison:</b></p>
+<table>
+<tr><th>Point</th><th>Signed magnitude</th><th>1's complement</th><th>2's complement</th></tr>
+<tr><td>Range (8-bit)</td><td>−127 to +127</td><td>−127 to +127</td><td>−128 to +127</td></tr>
+<tr><td>Zero</td><td>two zeros (+0, −0)</td><td>two zeros</td><td>only one zero</td></tr>
+<tr><td>Arithmetic</td><td>complex</td><td>needs end-around carry</td><td>simple; used by all CPUs</td></tr>
+</table>
+<p><b>Conclusion:</b> 2's complement is preferred because subtraction becomes addition and there is a single zero.</p>
+</div>
+
+<div class="qa">
+<h3>Q8. Explain IEEE 754 floating-point representation with an example. <span class="imp">★</span></h3>
+<p><b>Introduction:</b> Real numbers like 5.75 or 0.001 are stored in <b>floating point</b> form, similar to scientific notation: number = (−1)<sup>S</sup> &times; 1.M &times; 2<sup>E − bias</sup>.</p>
+<table>
+<tr><th>Format</th><th>Sign</th><th>Exponent</th><th>Mantissa (fraction)</th><th>Bias</th></tr>
+<tr><td>Single precision (32-bit, C <code>float</code>)</td><td>1 bit</td><td>8 bits</td><td>23 bits</td><td>127</td></tr>
+<tr><td>Double precision (64-bit, C <code>double</code>)</td><td>1 bit</td><td>11 bits</td><td>52 bits</td><td>1023</td></tr>
+</table>
+<p><b>Example: store 5.75 in single precision.</b></p>
+<ol>
+<li>Binary: 5 = 101, 0.75 = .11 &rArr; 5.75 = 101.11.</li>
+<li>Normalize: 101.11 = 1.0111 &times; 2<sup>2</sup>.</li>
+<li>Sign S = 0 (positive).</li>
+<li>Biased exponent = 2 + 127 = 129 = 1000 0001.</li>
+<li>Mantissa = bits after the point: 0111 followed by zeros (23 bits).</li>
+</ol>
+<p class="formula">0 | 10000001 | 01110000000000000000000 = 0x40B80000</p>
+<p><b>Special values:</b> exponent all 0s and mantissa 0 = zero; exponent all 1s and mantissa 0 = infinity; exponent all 1s and mantissa &ne; 0 = NaN (not a number). Some decimals like 0.1 cannot be stored exactly, which causes small rounding errors.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Explain ASCII and Unicode.</h3>
+<p><b>ASCII</b> (American Standard Code for Information Interchange) uses <b>7 bits</b> for 128 characters (0–127): English letters, digits, punctuation and control codes. 'A' = 65, 'a' = 97, '0' = 48, space = 32. Extended ASCII uses 8 bits (256 characters).</p>
+<p><b>Unicode</b> is a universal code that gives a unique number (code point) to every character of every language – Hindi, Chinese, emojis, etc. Example: 'अ' = U+0905. It has more than 1 lakh characters. Encodings: <b>UTF-8</b> (1–4 bytes, backward compatible with ASCII; used on the web), UTF-16, UTF-32.</p>
+<pre>
+char c = 'A';
+printf("%c %d", c, c);     /* prints: A 65 */
+printf("%c", c + 32);      /* prints: a    */
+</pre>
+</div>
+
+<h3>C language – basics</h3>
+
+<div class="qa">
+<h3>Q10. Explain generations of programming languages. Give the history of C.</h3>
+<table>
+<tr><th>Generation</th><th>Type</th><th>Features</th></tr>
+<tr><td>1GL</td><td>Machine language</td><td>Only 0s and 1s; fastest; machine dependent; very hard to write.</td></tr>
+<tr><td>2GL</td><td>Assembly language</td><td>Mnemonics like ADD, MOV; needs an <b>assembler</b>; machine dependent.</td></tr>
+<tr><td>3GL</td><td>High-level languages</td><td>English-like (C, FORTRAN, COBOL, Java); needs compiler/interpreter; portable.</td></tr>
+<tr><td>4GL</td><td>Very high-level</td><td>Say "what" not "how": SQL, report generators.</td></tr>
+<tr><td>5GL</td><td>AI / logic languages</td><td>Solve problems using constraints: Prolog, Mercury.</td></tr>
+</table>
+<p><b>History of C:</b> ALGOL 60 (1960) &rarr; CPL (1963) &rarr; BCPL by Martin Richards (1967) &rarr; B by Ken Thompson (1970) &rarr; <b>C by Dennis Ritchie at AT&amp;T Bell Laboratories in 1972</b>, mainly to write the UNIX operating system. The book "The C Programming Language" by Kernighan &amp; Ritchie (1978) made it popular (K&amp;R C). Standardized as ANSI C (C89/C90), later C99, C11, C17.</p>
+<p><b>Features of C:</b> middle-level (high-level + low-level access with pointers), fast, portable, structured (functions), rich library, small set of 32 keywords.</p>
+</div>
+
+<div class="qa">
+<h3>Q11. Differentiate between typed and typeless programming languages with examples. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> A data <b>type</b> tells what kind of value a variable stores (integer, real, character) and which operations are allowed.</p>
+<table>
+<tr><th>Point</th><th>Typed language</th><th>Typeless language</th></tr>
+<tr><td>Meaning</td><td>Every variable/value has a data type and the language checks it.</td><td>There are no data types; all data is treated as a machine word (bit pattern).</td></tr>
+<tr><td>Declaration</td><td>Type usually declared: <code>int x; float y;</code></td><td>No type is declared; the programmer decides how to interpret the bits.</td></tr>
+<tr><td>Error checking</td><td>Type errors caught by the compiler/interpreter (e.g. adding a string to a struct).</td><td>No type checking; mistakes give wrong results silently.</td></tr>
+<tr><td>Safety</td><td>Safer, more readable</td><td>Less safe, but simple and close to the hardware</td></tr>
+<tr><td>Examples</td><td>C, C++, Java, Pascal (statically typed); Python (dynamically typed)</td><td>BCPL, B (predecessors of C), assembly language</td></tr>
+</table>
+<p><b>Example:</b> In C, <code>int a = 5; float b = 2.5;</code> – the compiler knows a is integer and b is real and uses the right instruction for each. In B, every variable is just a "word", so the same variable could hold a number or an address.</p>
+<p><b>Note:</b> Typed languages are further divided into <i>static</i> (type checked at compile time – C, Java) and <i>dynamic</i> (checked at run time – Python, JavaScript). C was created by adding types to the typeless language B.</p>
+<p><b>Conclusion:</b> Typed languages prevent many errors and are used for most software today.</p>
+</div>
+
+<div class="qa">
+<h3>Q12. Explain the structure of a C program with an empty C program. What is incremental compilation and testing?</h3>
+<pre>
+/* Documentation: program to add two numbers   */   &larr; comments
+#include &lt;stdio.h&gt;                                   &larr; preprocessor / header file
+#define PI 3.14                                     &larr; symbolic constant
+int total;                                          &larr; global declaration
+int main()                                          &larr; execution starts here
+{
+    int a, b;                                       &larr; local declarations
+    scanf("%d %d", &amp;a, &amp;b);                         &larr; statements
+    total = a + b;
+    printf("%d", total);
+    return 0;                                       &larr; 0 = successful end
+}
+</pre>
+<p><b>Empty C program</b> – the smallest valid program; it does nothing but compiles and runs:</p>
+<pre>
+int main()
+{
+    return 0;
+}
+</pre>
+<p><b>Steps of running a C program:</b> edit (<code>prog.c</code>) &rarr; preprocess &rarr; compile (object code <code>prog.o</code>) &rarr; link with library &rarr; executable &rarr; load and run.</p>
+<p><b>Incremental compilation and testing:</b> write a <b>small part</b> of the program, compile and test it, fix errors, then add the next part. Example: first write only input + output and test; then add the calculation; then add validation. Errors are found early and are easy to locate because only a few lines changed.</p>
+</div>
+
+<div class="qa">
+<h3>Q13. What is the difference between scanf() and printf()? Give an example. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p>Both are standard library functions declared in <code>&lt;stdio.h&gt;</code> for formatted input/output.</p>
+<table>
+<tr><th>Point</th><th>scanf()</th><th>printf()</th></tr>
+<tr><td>Purpose</td><td>Reads (inputs) data from the keyboard</td><td>Displays (outputs) data on the screen</td></tr>
+<tr><td>Syntax</td><td><code>scanf("format", &amp;var1, &amp;var2…);</code></td><td><code>printf("format", var1, var2…);</code></td></tr>
+<tr><td>Address operator</td><td>Needs &amp; before variables (except strings) because it stores values at that address</td><td>No &amp;; it takes values</td></tr>
+<tr><td>Return value</td><td>Number of items successfully read</td><td>Number of characters printed</td></tr>
+<tr><td>Escape sequences</td><td>Not normally used</td><td>Used: \n new line, \t tab</td></tr>
+</table>
+<p><b>Format specifiers:</b> %d int, %f float, %lf double, %c char, %s string, %x hexadecimal, %o octal.</p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int age; float cgpa; char name[20];
+    printf("Enter name, age and CGPA: ");
+    scanf("%s %d %f", name, &amp;age, &amp;cgpa);
+    printf("Name: %s\nAge: %d\nCGPA: %.2f\n", name, age, cgpa);
+    return 0;
+}
+</pre>
+<p><b>Output:</b> Enter name, age and CGPA: Ravi 18 8.5 &rarr; Name: Ravi / Age: 18 / CGPA: 8.50</p>
+</div>
+
+<div class="qa">
+<h3>Q14. Explain data types in C.</h3>
+<table>
+<tr><th>Type</th><th>Size (typical, 32/64-bit compilers)</th><th>Range / precision</th><th>Format</th></tr>
+<tr><td>char</td><td>1 byte</td><td>−128 to 127</td><td>%c</td></tr>
+<tr><td>int</td><td>4 bytes</td><td>−2,147,483,648 to 2,147,483,647</td><td>%d</td></tr>
+<tr><td>short int</td><td>2 bytes</td><td>−32,768 to 32,767</td><td>%hd</td></tr>
+<tr><td>long int</td><td>4 or 8 bytes</td><td>larger integers</td><td>%ld</td></tr>
+<tr><td>float</td><td>4 bytes</td><td>about 6–7 significant digits</td><td>%f</td></tr>
+<tr><td>double</td><td>8 bytes</td><td>about 15–16 significant digits</td><td>%lf</td></tr>
+<tr><td>void</td><td>–</td><td>no value (functions returning nothing)</td><td>–</td></tr>
+</table>
+<p>Modifiers: <code>signed</code>, <code>unsigned</code>, <code>short</code>, <code>long</code>. Derived types: arrays, pointers, functions. User-defined: struct, union, enum, typedef. <code>sizeof(int)</code> gives the size on the machine.</p>
+</div>
+
+<div class="qa">
+<h3>Q15. Explain arithmetic, relational and logical operators. Write a C statement using relational and logical operators to check if a number is between 20 and 60. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<table>
+<tr><th>Type</th><th>Operators</th><th>Example (a=10, b=3)</th></tr>
+<tr><td>Arithmetic</td><td>+ − * / %</td><td>a/b = 3 (integer division), a%b = 1</td></tr>
+<tr><td>Relational</td><td>&lt; &lt;= &gt; &gt;= == !=</td><td>a &gt; b is 1 (true), a == b is 0 (false)</td></tr>
+<tr><td>Logical</td><td>&amp;&amp; (AND), || (OR), ! (NOT)</td><td>(a&gt;5 &amp;&amp; b&gt;5) = 0; (a&gt;5 || b&gt;5) = 1; !(a&gt;5) = 0</td></tr>
+<tr><td>Assignment</td><td>= += −= *= /= %=</td><td>a += 5 &rArr; a = 15</td></tr>
+</table>
+<p>In C, a true condition has value 1 and false has value 0; any non-zero value is treated as true.</p>
+<p><b>Required statement:</b></p>
+<pre>
+if (num &gt;= 20 &amp;&amp; num &lt;= 60)
+    printf("%d is between 20 and 60", num);
+else
+    printf("%d is not between 20 and 60", num);
+</pre>
+<p>Here <code>&gt;=</code> and <code>&lt;=</code> are relational operators and <code>&amp;&amp;</code> is the logical AND: both conditions must be true. (Use <code>num &gt; 20 &amp;&amp; num &lt; 60</code> if 20 and 60 themselves should be excluded.) <b>Wrong way:</b> <code>20 &lt;= num &lt;= 60</code> compiles but is always true in C, because <code>20 &lt;= num</code> gives 0 or 1, which is always &le; 60.</p>
+</div>
+
+<div class="qa">
+<h3>Q16. Write a C program to print the multiplication table of a given number using a for loop. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int n, i;
+    printf("Enter a number: ");
+    scanf("%d", &amp;n);
+    for (i = 1; i &lt;= 10; i++)
+        printf("%d x %2d = %d\n", n, i, n * i);
+    return 0;
+}
+</pre>
+<pre>
+Enter a number: 7
+7 x  1 = 7
+7 x  2 = 14
+...
+7 x 10 = 70
+</pre>
+<p><b>Explanation:</b> <code>for (initialization; condition; update)</code>: i starts at 1, the body runs while i &le; 10, and i increases by 1 each time. It is a counter-controlled, entry-controlled loop. To print tables 1 to m, put this loop inside another loop (nesting).</p>
+</div>
+
+<div class="qa">
+<h3>Q17. Convert Celsius to Fahrenheit and check if a year is a leap year (translating pseudocode to C).</h3>
+<pre>
+Pseudocode                         C code
+READ c                             scanf("%f", &amp;c);
+f &larr; c * 9 / 5 + 32                f = c * 9 / 5 + 32;
+PRINT f                            printf("%.2f F", f);
+</pre>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int y;
+    scanf("%d", &amp;y);
+    if ((y % 4 == 0 &amp;&amp; y % 100 != 0) || y % 400 == 0)
+        printf("%d is a leap year", y);
+    else
+        printf("%d is not a leap year", y);
+    return 0;
+}
+</pre>
+</div>
+
+<div class="qa">
+<h3>Q18. List good coding practices.</h3>
+<ul>
+<li>Use meaningful names (<code>totalMarks</code>, not <code>x1</code>).</li>
+<li>Indent code properly; one statement per line.</li>
+<li>Write comments explaining <i>why</i>, not obvious things.</li>
+<li>Initialize variables before use; avoid global variables.</li>
+<li>Validate input; check special cases (division by zero, empty list).</li>
+<li>Use constants (<code>#define MAX 100</code>) instead of magic numbers.</li>
+<li>Keep functions short, each doing one job.</li>
+<li>Compile with warnings on (<code>gcc -Wall</code>) and test incrementally.</li>
+</ul>
+</div>
+
+<!-- ============================ UNIT III ============================ -->
+<h2>Unit III – Problems on Numbers, Statistics &amp; More C Control Statements</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Palindrome number:</b> reads the same forwards and backwards: 121, 1331.</li>
+<li><b>Prime number:</b> greater than 1 and divisible only by 1 and itself: 2, 3, 5, 7, 11.</li>
+<li><b>Perfect number:</b> equal to the sum of its proper divisors: 6 = 1+2+3, 28 = 1+2+4+7+14.</li>
+<li><b>Armstrong number:</b> equal to the sum of its digits each raised to the power of the number of digits: 153 = 1&sup3;+5&sup3;+3&sup3;; 9474 = 9<sup>4</sup>+4<sup>4</sup>+7<sup>4</sup>+4<sup>4</sup>.</li>
+<li><b>Amicable numbers:</b> two numbers where each is the sum of the proper divisors of the other: (220, 284).</li>
+<li><b>Prime factors:</b> primes whose product is the number: 60 = 2 &times; 2 &times; 3 &times; 5.</li>
+</ul>
+<div class="key"><b>Digit extraction trick:</b> <code>n % 10</code> gives the last digit; <code>n / 10</code> removes the last digit. Repeat while n &gt; 0. Almost every number program uses this.</div>
+
+<div class="qa">
+<h3>Q1. Write a C program to check whether a number entered by the user is a palindrome. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Logic:</b> reverse the number using digit extraction and compare with the original.</p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int n, original, rev = 0, digit;
+    printf("Enter a number: ");
+    scanf("%d", &amp;n);
+    original = n;
+    while (n &gt; 0) {
+        digit = n % 10;          /* last digit        */
+        rev = rev * 10 + digit;  /* append to reverse */
+        n = n / 10;              /* remove last digit */
+    }
+    if (rev == original)
+        printf("%d is a palindrome\n", original);
+    else
+        printf("%d is not a palindrome\n", original);
+    return 0;
+}
+</pre>
+<p><b>Trace for 121:</b></p>
+<table style="width:auto"><tr><th>n</th><th>digit</th><th>rev</th></tr>
+<tr><td>121</td><td>1</td><td>1</td></tr><tr><td>12</td><td>2</td><td>12</td></tr><tr><td>1</td><td>1</td><td>121</td></tr><tr><td>0</td><td colspan="2">stop: rev = 121 = original &rArr; palindrome</td></tr></table>
+<p><b>Output:</b> Enter a number: 121 &rarr; 121 is a palindrome. Enter 123 &rarr; 123 is not a palindrome.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Write a program to check whether a number is prime. <span class="imp">★</span></h3>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int n, i, isPrime = 1;
+    scanf("%d", &amp;n);
+    if (n &lt; 2) isPrime = 0;
+    for (i = 2; i * i &lt;= n; i++) {   /* check divisors up to sqrt(n) */
+        if (n % i == 0) { isPrime = 0; break; }
+    }
+    if (isPrime) printf("%d is prime", n);
+    else         printf("%d is not prime", n);
+    return 0;
+}
+</pre>
+<p><b>Why up to &radic;n:</b> if n = a &times; b, one of a, b must be &le; &radic;n. This makes the loop much faster.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. Write programs for Armstrong number, perfect number and sum of digits. <span class="imp">★</span></h3>
+<pre>
+/* Armstrong number (any number of digits) */
+#include &lt;stdio.h&gt;
+int main() {
+    int n, t, d, count = 0, sum = 0, p, i;
+    scanf("%d", &amp;n);
+    for (t = n; t &gt; 0; t /= 10) count++;      /* number of digits */
+    for (t = n; t &gt; 0; t /= 10) {
+        d = t % 10;
+        p = 1;
+        for (i = 1; i &lt;= count; i++) p *= d;  /* d^count */
+        sum += p;
+    }
+    if (sum == n) printf("%d is an Armstrong number", n);
+    else          printf("%d is not an Armstrong number", n);
+    return 0;
+}
+</pre>
+<pre>
+/* Perfect number */
+int n, i, sum = 0;
+scanf("%d", &amp;n);
+for (i = 1; i &lt;= n / 2; i++)
+    if (n % i == 0) sum += i;
+if (sum == n &amp;&amp; n &gt; 0) printf("Perfect"); else printf("Not perfect");
+</pre>
+<pre>
+/* Sum of digits: 4567 -&gt; 22 */
+int n, sum = 0;
+scanf("%d", &amp;n);
+while (n &gt; 0) { sum += n % 10; n /= 10; }
+printf("Sum = %d", sum);
+</pre>
+<p><b>Amicable check:</b> write a function <code>sumDiv(n)</code> returning the sum of proper divisors; a and b are amicable if <code>sumDiv(a) == b &amp;&amp; sumDiv(b) == a &amp;&amp; a != b</code>.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. Write a program to find prime factors of a number and factorial of a number.</h3>
+<pre>
+/* Prime factors: 60 -&gt; 2 2 3 5 */
+int n, i;
+scanf("%d", &amp;n);
+for (i = 2; n &gt; 1; i++)
+    while (n % i == 0) {
+        printf("%d ", i);
+        n = n / i;
+    }
+</pre>
+<pre>
+/* Factorial (iterative): 5! = 120 */
+int n, i;
+long long fact = 1;
+scanf("%d", &amp;n);
+for (i = 1; i &lt;= n; i++) fact *= i;
+printf("%d! = %lld", n, fact);
+</pre>
+</div>
+
+<div class="qa">
+<h3>Q5. Write a program to extract digits of a number from left to right and print a number in words (5432 &rarr; FIVE FOUR THREE TWO).</h3>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    char *w[] = {"ZERO","ONE","TWO","THREE","FOUR",
+                 "FIVE","SIX","SEVEN","EIGHT","NINE"};
+    int n, p = 1;
+    scanf("%d", &amp;n);
+    while (n / p &gt;= 10) p *= 10;   /* p = 1000 for 5432 */
+    while (p &gt; 0) {
+        printf("%s ", w[(n / p) % 10]);  /* leftmost digit first */
+        p /= 10;
+    }
+    return 0;
+}
+</pre>
+<p>Right-to-left digits are simply <code>n % 10</code> in a loop; left-to-right uses the highest power of 10 as shown.</p>
+</div>
+
+<div class="qa">
+<h3>Q6. Write a program to convert a decimal number to another base (2 to 10). <span class="imp">★</span></h3>
+<p><b>Logic:</b> repeatedly divide by the base; remainders read in reverse give the answer. (25)<sub>10</sub> = (11001)<sub>2</sub>.</p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int n, base, r[32], k = 0, i;
+    printf("Enter number and base (2-10): ");
+    scanf("%d %d", &amp;n, &amp;base);
+    if (base &lt; 2 || base &gt; 10) { printf("Invalid base"); return 0; }
+    if (n == 0) r[k++] = 0;
+    while (n &gt; 0) {
+        r[k++] = n % base;
+        n = n / base;
+    }
+    for (i = k - 1; i &gt;= 0; i--) printf("%d", r[i]);
+    return 0;
+}
+</pre>
+<p><b>Other base to decimal</b> (e.g. binary 11001): <code>dec = 0; for each digit from left: dec = dec*base + digit;</code> &rArr; ((((1)2+1)2+0)2+0)2+1 = 25. Validate that each digit is &lt; base.</p>
+</div>
+
+<div class="qa">
+<h3>Q7. Compute maximum, minimum, sum and average of numbers read using sentinel-controlled repetition with only a few variables. <span class="imp">★</span></h3>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int x, count = 0, max, min;
+    long sum = 0;
+    printf("Enter numbers (-1 to stop): ");
+    scanf("%d", &amp;x);
+    if (x == -1) { printf("No data"); return 0; }
+    max = min = x;
+    while (x != -1) {
+        if (x &gt; max) max = x;
+        if (x &lt; min) min = x;
+        sum += x;
+        count++;
+        scanf("%d", &amp;x);
+    }
+    printf("Max=%d Min=%d Sum=%ld Avg=%.2f\n",
+           max, min, sum, (float)sum / count);
+    return 0;
+}
+</pre>
+<p>No array is needed – each number is processed as soon as it is read. Note the cast <code>(float)</code> to avoid integer division.</p>
+</div>
+
+<div class="qa">
+<h3>Q8. What is the difference between ++i and i++ in C? Illustrate with an example. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> <code>++</code> (increment) and <code>--</code> (decrement) are unary operators that increase/decrease a variable by 1. Each has two forms.</p>
+<table>
+<tr><th>Point</th><th>++i (pre-increment)</th><th>i++ (post-increment)</th></tr>
+<tr><td>Rule</td><td>First increase i, then use the new value</td><td>First use the current value, then increase i</td></tr>
+<tr><td>Example (i = 5)</td><td><code>x = ++i;</code> &rArr; i = 6, x = 6</td><td><code>x = i++;</code> &rArr; x = 5, i = 6</td></tr>
+<tr><td>Used alone</td><td colspan="2">As a separate statement (<code>i++;</code> or <code>++i;</code>) both give the same result</td></tr>
+</table>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int i = 5, j = 5, a, b;
+    a = ++i;     /* i becomes 6, then a = 6 */
+    b = j++;     /* b = 5, then j becomes 6 */
+    printf("a=%d i=%d\n", a, i);   /* a=6 i=6 */
+    printf("b=%d j=%d\n", b, j);   /* b=5 j=6 */
+    return 0;
+}
+</pre>
+<p>Similarly <code>--i</code> (pre-decrement) and <code>i--</code> (post-decrement). <b>Caution:</b> avoid using the same variable twice with ++ in one expression (e.g. <code>i = i++ + ++i;</code>) – the result is undefined in C.</p>
+<p><b>Conclusion:</b> The difference matters only when the expression's value is used in a larger expression.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Explain the else-if ladder. Compute the grade from marks (80–100: A, 60–79: B, 50–59: C, 40–49: D, 0–39: F).</h3>
+<p>The else-if ladder tests conditions one after another from top to bottom; the first true condition's block runs and the rest are skipped.</p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int m;
+    scanf("%d", &amp;m);
+    if (m &lt; 0 || m &gt; 100) printf("Invalid marks");
+    else if (m &gt;= 80) printf("Grade A");
+    else if (m &gt;= 60) printf("Grade B");
+    else if (m &gt;= 50) printf("Grade C");
+    else if (m &gt;= 40) printf("Grade D");
+    else              printf("Grade F");
+    return 0;
+}
+</pre>
+<p><b>Using switch:</b> <code>switch (m / 10) { case 10: case 9: case 8: grade 'A'; break; case 7: case 6: 'B'; break; case 5: 'C'; break; case 4: 'D'; break; default: 'F'; }</code></p>
+</div>
+
+<div class="qa">
+<h3>Q10. Write a C program using the switch statement to create a simple calculator (addition, subtraction, multiplication, division). <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>switch statement:</b> selects one of many blocks by matching the value of an integer/character expression with <code>case</code> labels. <code>break</code> exits the switch; <code>default</code> runs if no case matches.</p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    float a, b;
+    char op;
+    printf("Enter expression (e.g. 8 * 4): ");
+    scanf("%f %c %f", &amp;a, &amp;op, &amp;b);
+    switch (op) {
+        case '+': printf("Result = %.2f\n", a + b); break;
+        case '-': printf("Result = %.2f\n", a - b); break;
+        case '*': printf("Result = %.2f\n", a * b); break;
+        case '/':
+            if (b != 0) printf("Result = %.2f\n", a / b);
+            else        printf("Error: division by zero\n");
+            break;
+        default:  printf("Invalid operator\n");
+    }
+    return 0;
+}
+</pre>
+<p><b>Sample run:</b> Enter expression: 8 * 4 &rarr; Result = 32.00</p>
+<p><b>Points to remember:</b> case labels must be constants; without <code>break</code>, control "falls through" to the next case; switch cannot test ranges or float values.</p>
+</div>
+
+<div class="qa">
+<h3>Q11. Explain break and continue with examples.</h3>
+<table>
+<tr><th>break</th><th>continue</th></tr>
+<tr><td>Terminates the loop (or switch) immediately; control goes to the statement after the loop.</td><td>Skips the rest of the current iteration and goes to the next iteration.</td></tr>
+<tr><td><code>for(i=1;i&lt;=10;i++){ if(i==5) break; printf("%d ",i); }</code> &rArr; 1 2 3 4</td><td><code>for(i=1;i&lt;=10;i++){ if(i%2==0) continue; printf("%d ",i); }</code> &rArr; 1 3 5 7 9</td></tr>
+</table>
+</div>
+
+<div class="qa">
+<h3>Q12. Write a program to compute BMI and classify it.</h3>
+<pre>
+float w, h, bmi;
+scanf("%f %f", &amp;w, &amp;h);          /* weight in kg, height in metres */
+bmi = w / (h * h);
+printf("BMI = %.1f : ", bmi);
+if (bmi &lt; 18.5)      printf("Underweight");
+else if (bmi &lt; 25)   printf("Normal");
+else if (bmi &lt; 30)   printf("Overweight");
+else                 printf("Obese");
+</pre>
+</div>
+
+<!-- ============================ UNIT IV ============================ -->
+<h2>Unit IV – Modular Programming, Recursion, Arrays, Searching, Sorting &amp; Strings</h2>
+
+<h4>Key definitions</h4>
+<ul>
+<li><b>Modular programming:</b> dividing a program into small independent parts called modules (functions in C), each doing one task.</li>
+<li><b>Function:</b> a named block of code that performs a task and can be called many times. Parts: <b>declaration (prototype)</b>, <b>definition</b>, <b>call</b>.</li>
+<li><b>Recursion:</b> a function calling itself to solve a smaller version of the same problem.</li>
+<li><b>Array:</b> a collection of elements of the same type stored in contiguous (continuous) memory, accessed by an index starting from 0.</li>
+<li><b>String:</b> an array of characters ending with the null character <code>'\0'</code>.</li>
+</ul>
+
+<div class="qa">
+<h3>Q1. Differentiate between top-down and bottom-up approaches with examples. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> These are two strategies for designing a program from modules.</p>
+<table>
+<tr><th>Point</th><th>Top-down approach</th><th>Bottom-up approach</th></tr>
+<tr><td>Idea</td><td>Start from the main problem and break it into smaller sub-problems step by step (stepwise refinement).</td><td>Start by building small basic modules first, then combine them into bigger modules until the full system is ready.</td></tr>
+<tr><td>Direction</td><td>General &rarr; specific</td><td>Specific &rarr; general</td></tr>
+<tr><td>Focus</td><td>Overall design and decomposition</td><td>Reusable components</td></tr>
+<tr><td>Testing</td><td>Main module first; lower modules replaced by "stubs"</td><td>Lower modules first; tested with "drivers"</td></tr>
+<tr><td>Languages</td><td>Structured/procedural languages like C</td><td>Object-oriented languages like C++, Java</td></tr>
+<tr><td>Example</td><td>Payroll system &rarr; input, calculate salary, print slip; "calculate salary" &rarr; basic, DA, HRA, tax…</td><td>First write functions <code>add()</code>, <code>power()</code>, <code>sqrt()</code>; then use them to build a scientific calculator.</td></tr>
+</table>
+<figure>
+<svg width="460" height="150" viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#2f4b8f" fill="#eef2fb"><rect x="170" y="10" width="120" height="28"/><rect x="20" y="65" width="110" height="28"/><rect x="175" y="65" width="110" height="28"/><rect x="330" y="65" width="110" height="28"/><rect x="150" y="115" width="70" height="26"/><rect x="240" y="115" width="70" height="26"/></g>
+<g stroke="#333"><line x1="230" y1="38" x2="75" y2="65"/><line x1="230" y1="38" x2="230" y2="65"/><line x1="230" y1="38" x2="385" y2="65"/><line x1="230" y1="93" x2="185" y2="115"/><line x1="230" y1="93" x2="275" y2="115"/></g>
+<g fill="#12213f"><text x="188" y="29">Student Result</text><text x="42" y="84">Read marks</text><text x="190" y="84">Calculate result</text><text x="355" y="84">Print result</text><text x="168" y="132">Total</text><text x="258" y="132">Grade</text></g>
+</svg>
+<figcaption>Top-down: read from the top; bottom-up: build from the bottom boxes upward.</figcaption>
+</figure>
+<p><b>Conclusion:</b> In practice both are mixed: design top-down, build and test bottom-up.</p>
+</div>
+
+<div class="qa">
+<h3>Q2. Explain function definition, declaration (prototype) and the return statement in C. What are the advantages of modular programming? <span class="imp">★</span></h3>
+<pre>
+#include &lt;stdio.h&gt;
+int square(int x);           /* declaration / prototype */
+
+int main() {
+    int n = 6;
+    printf("%d", square(n)); /* function call; n is the actual argument */
+    return 0;
+}
+
+int square(int x) {          /* definition; x is the formal parameter */
+    return x * x;            /* return sends the value back to the caller */
+}
+</pre>
+<ul>
+<li><b>Prototype:</b> tells the compiler the function's name, return type and parameter types before it is used.</li>
+<li><b>Definition:</b> the actual body of the function.</li>
+<li><b>return:</b> ends the function and sends one value back to the caller. A <code>void</code> function returns no value (<code>return;</code>).</li>
+<li><b>Call by value:</b> C passes a copy of the argument; changes inside the function do not affect the caller's variable.</li>
+</ul>
+<p><b>Advantages of modular programming:</b> easier to understand, write and debug; code reuse (write once, call many times); teamwork; smaller main program; easier maintenance.</p>
+</div>
+
+<div class="qa">
+<h3>Q3. What is recursion? Write a recursive function to compute factorial. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Definition:</b> Recursion is a technique in which a function calls itself, directly or indirectly, to solve a problem by reducing it to a smaller instance of the same problem.</p>
+<p>Every recursive function must have:</p>
+<ol>
+<li><b>Base case:</b> a condition where the answer is known directly and recursion stops (otherwise infinite recursion &rarr; stack overflow).</li>
+<li><b>Recursive case:</b> the function calls itself with a smaller input, moving towards the base case.</li>
+</ol>
+<p class="formula">n! = 1 if n = 0 or 1 ; n! = n &times; (n − 1)! if n &gt; 1</p>
+<pre>
+#include &lt;stdio.h&gt;
+long fact(int n) {
+    if (n &lt;= 1)              /* base case      */
+        return 1;
+    return n * fact(n - 1);  /* recursive case */
+}
+int main() {
+    int n;
+    printf("Enter n: ");
+    scanf("%d", &amp;n);
+    printf("%d! = %ld\n", n, fact(n));
+    return 0;
+}
+</pre>
+<p><b>How fact(4) works (call stack):</b></p>
+<pre>
+fact(4) = 4 * fact(3)
+        = 4 * (3 * fact(2))
+        = 4 * (3 * (2 * fact(1)))
+        = 4 * (3 * (2 * 1))      &larr; base case reached, now return back
+        = 24
+</pre>
+<table>
+<tr><th>Recursion</th><th>Iteration (loop)</th></tr>
+<tr><td>Function calls itself</td><td>Loop repeats statements</td></tr>
+<tr><td>Short, elegant code for problems like Hanoi, trees</td><td>Usually faster, uses less memory</td></tr>
+<tr><td>Uses stack memory for every call</td><td>No extra call overhead</td></tr>
+</table>
+<p><b>Conclusion:</b> Recursion is natural for problems defined in terms of themselves, but it must always reach a base case.</p>
+</div>
+
+<div class="qa">
+<h3>Q4. Write a recursive C function to find the n-th Fibonacci number. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p class="formula">fib(0) = 0, fib(1) = 1, fib(n) = fib(n − 1) + fib(n − 2) for n &ge; 2</p>
+<pre>
+#include &lt;stdio.h&gt;
+int fib(int n) {
+    if (n == 0) return 0;          /* base cases */
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2); /* two recursive calls */
+}
+int main() {
+    int n, i;
+    printf("Enter n: ");
+    scanf("%d", &amp;n);
+    printf("Fibonacci(%d) = %d\n", n, fib(n));
+    printf("Series: ");
+    for (i = 0; i &lt;= n; i++) printf("%d ", fib(i));
+    return 0;
+}
+/* n = 7 : Fibonacci(7) = 13 ; Series: 0 1 1 2 3 5 8 13 */
+</pre>
+<figure>
+<svg width="440" height="150" viewBox="0 0 440 150" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="11">
+<g stroke="#333"><line x1="220" y1="22" x2="120" y2="58"/><line x1="220" y1="22" x2="320" y2="58"/><line x1="120" y1="68" x2="65" y2="98"/><line x1="120" y1="68" x2="175" y2="98"/><line x1="320" y1="68" x2="290" y2="98"/><line x1="320" y1="68" x2="360" y2="98"/><line x1="65" y1="108" x2="35" y2="130"/><line x1="65" y1="108" x2="95" y2="130"/></g>
+<g fill="#12213f"><text x="205" y="18">fib(4)</text><text x="102" y="66">fib(3)</text><text x="302" y="66">fib(2)</text><text x="48" y="106">fib(2)</text><text x="158" y="106">fib(1)</text><text x="272" y="106">fib(1)</text><text x="344" y="106">fib(0)</text><text x="18" y="142">fib(1)</text><text x="80" y="142">fib(0)</text></g>
+</svg>
+<figcaption>Recursion tree of fib(4): fib(2) is computed twice, so this method is slow (about 2<sup>n</sup> calls) for large n.</figcaption>
+</figure>
+</div>
+
+<div class="qa">
+<h3>Q5. Write recursive solutions: sum of digits, x<sup>y</sup> using multiplication, and Tower of Hanoi.</h3>
+<pre>
+int sumDigits(int n) {               /* 1234 -&gt; 10 */
+    if (n == 0) return 0;
+    return n % 10 + sumDigits(n / 10);
+}
+
+long power(int x, int y) {           /* x^y = x * x^(y-1) */
+    if (y == 0) return 1;
+    return x * power(x, y - 1);
+}
+
+void hanoi(int n, char from, char to, char via) {
+    if (n == 0) return;
+    hanoi(n - 1, from, via, to);
+    printf("Move disc %d from %c to %c\n", n, from, to);
+    hanoi(n - 1, via, to, from);
+}                                    /* hanoi(3,'A','C','B') : 7 moves */
+</pre>
+</div>
+
+<div class="qa">
+<h3>Q6. Explain one-dimensional arrays. Write a C program to find the maximum, minimum, sum and average of elements of an array. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Array:</b> a group of elements of the same data type stored in consecutive memory locations under one name. Declaration: <code>int a[5];</code> Initialization: <code>int a[5] = {10, 20, 30, 40, 50};</code> Index runs from 0 to size − 1; a[0] = 10, a[4] = 50.</p>
+<figure>
+<svg width="380" height="70" viewBox="0 0 380 70" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+<g stroke="#2f4b8f" fill="#eef2fb"><rect x="20" y="15" width="60" height="28"/><rect x="80" y="15" width="60" height="28"/><rect x="140" y="15" width="60" height="28"/><rect x="200" y="15" width="60" height="28"/><rect x="260" y="15" width="60" height="28"/></g>
+<g fill="#12213f"><text x="40" y="34">10</text><text x="100" y="34">20</text><text x="160" y="34">30</text><text x="220" y="34">40</text><text x="280" y="34">50</text>
+<text x="34" y="60">a[0]</text><text x="94" y="60">a[1]</text><text x="154" y="60">a[2]</text><text x="214" y="60">a[3]</text><text x="274" y="60">a[4]</text></g>
+</svg>
+<figcaption>int a[5] in memory (contiguous locations).</figcaption>
+</figure>
+<pre>
+#include &lt;stdio.h&gt;
+#define MAX 100
+int main() {
+    int a[MAX], n, i, max, min;
+    long sum = 0;
+    float avg;
+    printf("How many elements? ");
+    scanf("%d", &amp;n);
+    if (n &lt;= 0 || n &gt; MAX) { printf("Invalid size"); return 0; }
+    printf("Enter %d elements: ", n);
+    for (i = 0; i &lt; n; i++)
+        scanf("%d", &amp;a[i]);
+    max = min = a[0];
+    for (i = 0; i &lt; n; i++) {
+        if (a[i] &gt; max) max = a[i];
+        if (a[i] &lt; min) min = a[i];
+        sum += a[i];
+    }
+    avg = (float)sum / n;
+    printf("Maximum = %d\nMinimum = %d\nSum = %ld\nAverage = %.2f\n",
+           max, min, sum, avg);
+    return 0;
+}
+</pre>
+<p><b>Sample run:</b> n = 5; elements 12 45 7 89 23 &rarr; Maximum = 89, Minimum = 7, Sum = 176, Average = 35.20.</p>
+<p><b>Range</b> = max − min = 82. <b>Median:</b> sort the array; if n is odd, median = a[n/2]; if even, (a[n/2 − 1] + a[n/2]) / 2. <b>Mode:</b> the value that occurs most often (count each element's occurrences).</p>
+</div>
+
+<div class="qa">
+<h3>Q7. Explain linear search and binary search with programs. Compare them. <span class="imp">★</span></h3>
+<p><b>Linear (sequential) search:</b> compare the key with each element from the start until found or the list ends. Works on unsorted data.</p>
+<pre>
+int linearSearch(int a[], int n, int key) {
+    int i;
+    for (i = 0; i &lt; n; i++)
+        if (a[i] == key) return i;   /* found: return position */
+    return -1;                       /* not found */
+}
+</pre>
+<p><b>Binary search:</b> works only on a <b>sorted</b> array. Compare the key with the middle element; if equal, found; if smaller, search the left half; if larger, the right half. Each step halves the list.</p>
+<pre>
+int binarySearch(int a[], int n, int key) {
+    int low = 0, high = n - 1, mid;
+    while (low &lt;= high) {
+        mid = (low + high) / 2;
+        if (a[mid] == key) return mid;
+        else if (key &lt; a[mid]) high = mid - 1;
+        else low = mid + 1;
+    }
+    return -1;
+}
+</pre>
+<p><b>Trace:</b> a = {5, 12, 18, 25, 33, 40, 51}, key = 33: low=0, high=6, mid=3 (25 &lt; 33) &rarr; low=4; mid=5 (40 &gt; 33) &rarr; high=4; mid=4 (33) found at index 4 in 3 comparisons.</p>
+<table>
+<tr><th>Point</th><th>Linear search</th><th>Binary search</th></tr>
+<tr><td>Data</td><td>sorted or unsorted</td><td>must be sorted</td></tr>
+<tr><td>Worst-case comparisons</td><td>n — O(n)</td><td>about log<sub>2</sub>n — O(log n)</td></tr>
+<tr><td>For n = 1000</td><td>up to 1000</td><td>about 10</td></tr>
+<tr><td>Simplicity</td><td>very simple</td><td>slightly complex</td></tr>
+</table>
+</div>
+
+<div class="qa">
+<h3>Q8. Explain bubble sort with an example and program. <span class="imp">★</span></h3>
+<p><b>Idea:</b> repeatedly compare adjacent elements and swap them if they are in the wrong order. After each pass, the largest remaining element "bubbles up" to its correct position at the end.</p>
+<p><b>Example:</b> sort 5, 1, 4, 2, 8</p>
+<table>
+<tr><th>Pass</th><th>Result after pass</th></tr>
+<tr><td>1</td><td>1 4 2 5 <b>8</b></td></tr>
+<tr><td>2</td><td>1 2 4 <b>5 8</b></td></tr>
+<tr><td>3</td><td>1 2 <b>4 5 8</b> (no swaps &rArr; sorted)</td></tr>
+</table>
+<pre>
+void bubbleSort(int a[], int n) {
+    int i, j, temp, swapped;
+    for (i = 0; i &lt; n - 1; i++) {
+        swapped = 0;
+        for (j = 0; j &lt; n - 1 - i; j++) {
+            if (a[j] &gt; a[j + 1]) {          /* wrong order: swap */
+                temp = a[j]; a[j] = a[j + 1]; a[j + 1] = temp;
+                swapped = 1;
+            }
+        }
+        if (!swapped) break;               /* already sorted */
+    }
+}
+</pre>
+<p><b>Complexity:</b> worst and average O(n&sup2;); best O(n) (already sorted, with the swapped flag). Simple but slow for large data.</p>
+</div>
+
+<div class="qa">
+<h3>Q9. Explain two-dimensional arrays. Write a program for matrix addition and transpose. <span class="imp">★</span></h3>
+<p>A 2-D array stores data in rows and columns: <code>int m[3][4];</code> has 3 rows and 4 columns (12 elements). Element in row i, column j is <code>m[i][j]</code>. C stores it row by row (row-major order).</p>
+<pre>
+#include &lt;stdio.h&gt;
+int main() {
+    int a[10][10], b[10][10], c[10][10], r, cl, i, j;
+    printf("Enter rows and columns: ");
+    scanf("%d %d", &amp;r, &amp;cl);
+    printf("Enter matrix A:\n");
+    for (i = 0; i &lt; r; i++) for (j = 0; j &lt; cl; j++) scanf("%d", &amp;a[i][j]);
+    printf("Enter matrix B:\n");
+    for (i = 0; i &lt; r; i++) for (j = 0; j &lt; cl; j++) scanf("%d", &amp;b[i][j]);
+
+    for (i = 0; i &lt; r; i++)                     /* addition */
+        for (j = 0; j &lt; cl; j++)
+            c[i][j] = a[i][j] + b[i][j];
+
+    printf("A + B:\n");
+    for (i = 0; i &lt; r; i++) {
+        for (j = 0; j &lt; cl; j++) printf("%5d", c[i][j]);
+        printf("\n");
+    }
+    printf("Transpose of A:\n");                /* rows become columns */
+    for (j = 0; j &lt; cl; j++) {
+        for (i = 0; i &lt; r; i++) printf("%5d", a[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+</pre>
+<p><b>Matrix multiplication</b> (A is r&times;n, B is n&times;p): <code>c[i][j] = 0; for (k = 0; k &lt; n; k++) c[i][j] += a[i][k] * b[k][j];</code></p>
+</div>
+
+<div class="qa">
+<h3>Q10. Write the use of string functions strlen() and strcpy() with examples. Explain other string functions. <span class="imp">★</span> <span class="tag">2025-26</span></h3>
+<p><b>Introduction:</b> In C, a string is a character array ending with the null character <code>'\0'</code>. String functions are declared in <code>&lt;string.h&gt;</code>.</p>
+<p><b>(i) strlen(s)</b> – returns the <b>length</b> of string s, i.e. the number of characters before <code>'\0'</code> (the null is not counted).</p>
+<p><b>(ii) strcpy(dest, src)</b> – <b>copies</b> the string src (including <code>'\0'</code>) into dest. dest must be large enough. (We cannot copy strings with <code>=</code> in C.)</p>
+<pre>
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+int main() {
+    char s1[20] = "Almora";
+    char s2[20];
+    printf("Length of %s = %d\n", s1, (int)strlen(s1));  /* 6 */
+    strcpy(s2, s1);                                      /* s2 = "Almora" */
+    printf("Copied string: %s\n", s2);
+    return 0;
+}
+</pre>
+<p><b>Output:</b> Length of Almora = 6 / Copied string: Almora</p>
+<table>
+<tr><th>Function</th><th>Use</th><th>Example</th></tr>
+<tr><td>strcat(s1, s2)</td><td>joins s2 at the end of s1</td><td>"Good" + "Day" &rarr; "GoodDay"</td></tr>
+<tr><td>strcmp(s1, s2)</td><td>compares; returns 0 if equal, &lt;0 if s1 comes first, &gt;0 otherwise</td><td>strcmp("abc","abd") &lt; 0</td></tr>
+<tr><td>strrev(s)</td><td>reverses s (non-standard, available in Turbo C)</td><td>"abc" &rarr; "cba"</td></tr>
+<tr><td>strupr / strlwr</td><td>convert case (non-standard)</td><td>"bca" &rarr; "BCA"</td></tr>
+<tr><td>strncpy, strncat, strncmp</td><td>same, but only first n characters</td><td>strncpy(d, s, 3)</td></tr>
+</table>
+<p><b>Own versions (asked in lab):</b></p>
+<pre>
+int myStrlen(char s[]) {
+    int i = 0;
+    while (s[i] != '\0') i++;
+    return i;
+}
+void myStrrev(char s[]) {
+    int i = 0, j = myStrlen(s) - 1;
+    char t;
+    while (i &lt; j) { t = s[i]; s[i] = s[j]; s[j] = t; i++; j--; }
+}
+</pre>
+</div>
+
+<div class="qa">
+<h3>Q11. Explain other operators in C, and operator precedence and associativity. <span class="imp">★</span></h3>
+<ul>
+<li><b>Conditional (ternary) operator:</b> <code>max = (a &gt; b) ? a : b;</code></li>
+<li><b>Bitwise operators:</b> &amp; (AND), | (OR), ^ (XOR), ~ (NOT), &lt;&lt; (left shift), &gt;&gt; (right shift). 5 &amp; 3 = 1, 5 | 3 = 7, 5 ^ 3 = 6, 5 &lt;&lt; 1 = 10.</li>
+<li><b>sizeof:</b> size in bytes: <code>sizeof(int)</code> = 4.</li>
+<li><b>Comma operator:</b> <code>for (i = 0, j = n − 1; i &lt; j; i++, j−−)</code></li>
+<li><b>Address and pointer:</b> &amp;x (address of x), *p (value at address p).</li>
+<li><b>Type cast:</b> <code>(float)sum / n</code>.</li>
+</ul>
+<p><b>Precedence</b> decides which operator is applied first; <b>associativity</b> decides the order when operators have equal precedence.</p>
+<table>
+<tr><th>Level (high &rarr; low)</th><th>Operators</th><th>Associativity</th></tr>
+<tr><td>1</td><td>( ) [ ] -&gt; .</td><td>Left to right</td></tr>
+<tr><td>2</td><td>! ~ ++ −− unary − (type) * &amp; sizeof</td><td>Right to left</td></tr>
+<tr><td>3</td><td>* / %</td><td>Left to right</td></tr>
+<tr><td>4</td><td>+ −</td><td>Left to right</td></tr>
+<tr><td>5</td><td>&lt;&lt; &gt;&gt;</td><td>Left to right</td></tr>
+<tr><td>6</td><td>&lt; &lt;= &gt; &gt;=</td><td>Left to right</td></tr>
+<tr><td>7</td><td>== !=</td><td>Left to right</td></tr>
+<tr><td>8–10</td><td>&amp; then ^ then |</td><td>Left to right</td></tr>
+<tr><td>11–12</td><td>&amp;&amp; then ||</td><td>Left to right</td></tr>
+<tr><td>13</td><td>?:</td><td>Right to left</td></tr>
+<tr><td>14</td><td>= += −= *= /= %= etc.</td><td>Right to left</td></tr>
+<tr><td>15</td><td>, (comma)</td><td>Left to right</td></tr>
+</table>
+<p><b>Examples:</b> <code>2 + 3 * 4</code> = 14 (* first). <code>20 / 5 * 2</code> = 8 (left to right: 4 &times; 2). <code>a = b = 5</code> assigns right to left. <code>10 − 4 − 3</code> = 3.</p>
+</div>
+
+<div class="qa">
+<h3>Q12. What is debugging? Explain types of errors and debugging techniques.</h3>
+<p><b>Debugging</b> is the process of finding and removing errors (bugs) from a program.</p>
+<table>
+<tr><th>Error type</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>Syntax (compile-time) error</td><td>breaks the grammar of C; compiler reports it</td><td>missing semicolon, undeclared variable</td></tr>
+<tr><td>Run-time error</td><td>program crashes while running</td><td>division by zero, array index out of range</td></tr>
+<tr><td>Logical error</td><td>program runs but gives a wrong answer</td><td>using <code>=</code> instead of <code>==</code>; wrong formula</td></tr>
+<tr><td>Linker error</td><td>a function is declared but not defined</td><td>writing <code>Main()</code> instead of <code>main()</code></td></tr>
+</table>
+<p><b>Techniques:</b> read compiler messages carefully; add <code>printf</code> statements to see variable values; dry-run (trace table) by hand; test with boundary values; use a debugger like <b>gdb</b> or an IDE (Code::Blocks, VS Code) with <b>breakpoints</b>, <b>step-by-step execution</b> and <b>watch variables</b>.</p>
+</div>
+
+<div class="key">
+<b>Quick Revision – SEC101</b>
+<ul>
+<li><b>Problem solving steps:</b> Understand &rarr; Plan &rarr; Execute &rarr; Review. Decision problem = yes/no; optimization = best value.</li>
+<li><b>Algorithm characteristics:</b> input, output, definiteness, finiteness, effectiveness. FindMax: n−1 comparisons, O(n).</li>
+<li><b>Control structures:</b> sequence, selection (if, if-else, else-if, switch), repetition (for, while, do-while). while = entry-controlled; do-while = exit-controlled (runs at least once). Sentinel = special stop value like −1.</li>
+<li><b>Numbers:</b> −45 &rarr; SM 10101101, 1's 11010010, 2's 11010011. IEEE 754 single = 1 + 8 + 23 bits, bias 127. ASCII 7-bit ('A'=65, 'a'=97, '0'=48); Unicode/UTF-8 for all languages.</li>
+<li><b>C basics:</b> C by Dennis Ritchie, Bell Labs, 1972. scanf needs &amp;; printf does not. ++i increments first; i++ uses first. <code>x &gt;= 20 &amp;&amp; x &lt;= 60</code>.</li>
+<li><b>Digit trick:</b> n%10 last digit, n/10 remove it. Palindrome: reverse and compare. Prime: test up to &radic;n.</li>
+<li><b>Functions:</b> prototype, definition, call, return. Recursion needs base case + recursive case. fact(n) = n*fact(n−1); fib(n) = fib(n−1)+fib(n−2).</li>
+<li><b>Arrays:</b> index 0 to n−1. Linear search O(n), binary search O(log n) on sorted data. Bubble sort O(n&sup2;).</li>
+<li><b>Strings:</b> end with '\0'; strlen (length), strcpy (copy), strcat (join), strcmp (compare, 0 if equal).</li>
+<li><b>Top-down</b> = break big problem into parts (C); <b>bottom-up</b> = build small parts first (OOP).</li>
+</ul>
+</div>
+
+<p class="footer-note">Prepared from the SSJU Almora BCA NEP 2025-26 syllabus (SEC101) and the 2025-26 Semester I Problem Solving Techniques question paper. All programs are standard ANSI C and compile with gcc; type and run them in your practical lab. Recommended texts: Venkatesh &amp; Nagaraju – Practical C Programming for Problem Solving; Kernighan &amp; Ritchie – The C Programming Language; R G Dromey – How to Solve It by Computer.</p>
