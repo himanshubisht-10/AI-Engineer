@@ -1,0 +1,5 @@
+# Local secrets for `wrangler pages dev` (the real key lives in Cloudflare)
+.dev.vars
+# Build output (made by `node build.js`) and wrangler cache
+public/
+.wrangler/
